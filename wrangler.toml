@@ -1,0 +1,27 @@
+name = "sqlp-meteo"
+main = "worker/index.ts"
+compatibility_date = "2026-12-01"
+
+# Dominio propio (Cloudflare crea el DNS y el certificado al desplegar).
+# Requiere que soloquedalopeor.com sea una zona de tu cuenta de Cloudflare.
+routes = [
+  { pattern = "meteo.soloquedalopeor.com", custom_domain = true }
+]
+
+# Refresco cada 3 horas
+[triggers]
+crons = ["0 */3 * * *"]
+
+[[kv_namespaces]]
+binding = "METEO"
+id = "ac938bc306534f79841efd2fa7cf3c63"
+
+[vars]
+# Orígenes que pueden leer el endpoint (separados por comas)
+ALLOWED_ORIGINS = "https://www.soloquedalopeor.com,https://soloquedalopeor.com,http://localhost:4321,http://localhost:5001"
+
+[assets]
+directory = "./dist"
+
+
+

@@ -1,0 +1,59 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --color-primary-50: 245 245 245;
+  --color-primary-100: 229 229 229;
+  --color-primary-200: 229 231 235;
+  --color-primary-300: 209 213 219;
+  --color-primary-400: 156 163 175;
+  --color-primary-500: 107 114 128;
+  --color-primary-600: 75 85 99;
+  --color-primary-700: 55 65 81;
+  --color-primary-800: 31 41 55;
+  --color-primary-900: 17 24 39;
+  --color-primary-950: 4 6 12;
+
+  --color-highlight-50: 240 253 250;
+  --color-highlight-100: 204 251 241;
+  --color-highlight-200: 153 246 228;
+  --color-highlight-300: 94 234 212;
+  --color-highlight-400: 32 201 151;
+  --color-highlight-500: 16 185 129;
+  --color-highlight-600: 5 150 105;
+  --color-highlight-700: 4 120 87;
+  --color-highlight-800: 6 78 59;
+  --color-highlight-900: 4 47 46;
+  --color-highlight-950: 0 20 15;
+}
+
+html.dark {
+  --color-primary-50: 17 24 39;
+  --color-primary-100: 31 41 55;
+  --color-primary-200: 55 65 81;
+  --color-primary-300: 75 85 99;
+  --color-primary-400: 107 114 128;
+  --color-primary-500: 156 163 175;
+  --color-primary-600: 209 213 219;
+  --color-primary-700: 229 231 235;
+  --color-primary-800: 229 229 229;
+  --color-primary-900: 245 245 245;
+  --color-primary-950: 250 250 250;
+
+  --color-highlight-50: 0 20 15;
+  --color-highlight-100: 4 47 46;
+  --color-highlight-200: 6 78 59;
+  --color-highlight-300: 4 120 87;
+  --color-highlight-400: 5 150 105;
+  --color-highlight-500: 16 185 129;
+  --color-highlight-600: 32 201 151;
+  --color-highlight-700: 94 234 212;
+  --color-highlight-800: 153 246 228;
+  --color-highlight-900: 204 251 241;
+  --color-highlight-950: 240 253 250;
+}
+
+body {
+  @apply bg-white dark:bg-primary-950 text-primary-900 dark:text-primary-50;
+}

@@ -1,0 +1,22 @@
+{
+  "name": "sqlp-meteo",
+  "version": "1.0.0",
+  "type": "module",
+  "packageManager": "pnpm@12.26.0",
+  "scripts": {
+    "dev": "astro build && wrangler dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "astro": "^7.3.3"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20250627.0",
+    "postcss": "^8.4.47",
+    "tailwindcss": "^3.4.17",
+    "typescript": "^5.9.3",
+    "wrangler": "^4.83.0",
+    "autoprefixer": "^10.4.20"
+  }
+}
