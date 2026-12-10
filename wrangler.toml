@@ -19,6 +19,8 @@ id = "ac938bc306534f79841efd2fa7cf3c63"
 [vars]
 # Orígenes que pueden leer el endpoint (separados por comas)
 ALLOWED_ORIGINS = "https://www.soloquedalopeor.com,https://soloquedalopeor.com,http://localhost:4321,http://localhost:5001"
+REFRESH_TOKEN = "MDFhMjVmMmItNjM5NS03YjY0LWI5OWItY2FkZGU1YTA1NmZj"
+AEMET_API_KEY = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJzb2xvcXVlZGFsb3Blb3JAeWFob28uZXMiLCJqdGkiOiI2OGQ2M2UxNS1lYTI3LTRmZTEtYjRhMy1hZDFlNjg2MzIzNjkiLCJleHAiOjE4MDU1Mjg0NDEsImlzcyI6IkFFTUVUIiwiaWF0IjoxNzk2ODg4NDQxLCJ1c2VySWQiOiI2OGQ2M2UxNS1lYTI3LTRmZTEtYjRhMy1hZDFlNjg2MzIzNjkiLCJyb2xlIjoiIn0.YS1zGp9np_wVH5cfvOjUHah-JZbt54pXYwouKWUl3WI"
 
 [assets]
 directory = "./dist"

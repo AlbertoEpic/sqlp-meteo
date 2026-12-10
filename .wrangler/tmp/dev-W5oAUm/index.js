@@ -143,7 +143,27 @@ var ZONAS = [
     isoceroFallback: true,
     puntos: [
       { id: "benasque", nombre: "Benasque", municipioId: "22048", lat: 42.604, lon: 0.523 },
-      { id: "jaca", nombre: "Jaca", municipioId: "22137", lat: 42.571, lon: -0.549 }
+      { id: "jaca", nombre: "Jaca", municipioId: "22137", lat: 42.571, lon: -0.549 },
+      { id: "ainsa", nombre: "A\xEDnsa", municipioId: "22010", lat: 42.431, lon: -0.149 },
+      { id: "arcaros", nombre: "Arcar\xF3s", municipioId: "22029", lat: 42.655, lon: -0.298 },
+      { id: "biescas", nombre: "Biescas", municipioId: "22065", lat: 42.661, lon: -0.312 },
+      { id: "bielsa", nombre: "Bielsa", municipioId: "22068", lat: 42.566, lon: 0.412 },
+      { id: "broto", nombre: "Broto", municipioId: "22089", lat: 42.521, lon: -0.345 },
+      { id: "burgui", nombre: "Burgui", municipioId: "22098", lat: 42.822, lon: -0.741 },
+      { id: "camp", nombre: "Camp", municipioId: "22106", lat: 42.743, lon: 0.251 },
+      { id: "fanlo", nombre: "Fanlo", municipioId: "22118", lat: 42.464, lon: -0.194 },
+      { id: "gista\xEDn", nombre: "Gista\xEDn", municipioId: "22133", lat: 42.69, lon: -0.389 },
+      { id: "panticosa", nombre: "Panticosa", municipioId: "22221", lat: 42.717, lon: -0.277 },
+      { id: "plan", nombre: "Pla", municipioId: "22234", lat: 42.439, lon: 0.27 },
+      { id: "puertolas", nombre: "Pu\xE9rtolas", municipioId: "22244", lat: 42.342, lon: 0.138 },
+      { id: "sallent", nombre: "Sallent de G\xE1llego", municipioId: "22267", lat: 42.767, lon: -0.306 },
+      { id: "satue", nombre: "Satu\xE9", municipioId: "22274", lat: 42.717, lon: -0.489 },
+      { id: "torla", nombre: "Torla", municipioId: "22295", lat: 42.6, lon: -0.479 },
+      { id: "tramacastilla", nombre: "Tramacastilla de Tena", municipioId: "22299", lat: 42.722, lon: -0.367 },
+      { id: "unchastegui", nombre: "Unchastegui", municipioId: "22308", lat: 42.906, lon: -0.608 },
+      { id: "useros", nombre: "Useros", municipioId: "22310", lat: 42.874, lon: -0.823 },
+      { id: "valcarlos", nombre: "Valcarlos", municipioId: "22318", lat: 42.95, lon: -1.283 },
+      { id: "yebra", nombre: "Y\xE9bra de Basa", municipioId: "22326", lat: 42.717, lon: -0.541 }
     ],
     aludes: {
       paginaUrl: "https://www.aemet.es/es/eltiempo/prediccion/montana?p=arn1&w=1",
@@ -260,7 +280,7 @@ var jsonError = /* @__PURE__ */ __name(async (request, env, _ctx, middlewareCtx)
 }, "jsonError");
 var middleware_miniflare3_json_error_default = jsonError;
 
-// .wrangler/tmp/bundle-RdIH00/middleware-insertion-facade.js
+// .wrangler/tmp/bundle-FvlTAX/middleware-insertion-facade.js
 var __INTERNAL_WRANGLER_MIDDLEWARE__ = [
   middleware_ensure_req_body_drained_default,
   middleware_miniflare3_json_error_default
@@ -292,7 +312,7 @@ function __facade_invoke__(request, env, ctx, dispatch, finalMiddleware) {
 }
 __name(__facade_invoke__, "__facade_invoke__");
 
-// .wrangler/tmp/bundle-RdIH00/middleware-loader.entry.ts
+// .wrangler/tmp/bundle-FvlTAX/middleware-loader.entry.ts
 var __Facade_ScheduledController__ = class ___Facade_ScheduledController__ {
   constructor(scheduledTime, cron, noRetry) {
     this.scheduledTime = scheduledTime;
