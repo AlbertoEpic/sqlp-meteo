@@ -1,67 +1,68 @@
 /**
- * Registro de zonas. Para añadir una zona (o, más adelante, los Alpes con otro
- * proveedor) se añade una entrada aquí y, si hace falta, un adaptador nuevo.
+ * Registro de zonas. Para añadir una zona (o, más adelante, los Alpes) se añade
+ * una entrada; si usa otro proveedor de aludes, se añade su adaptador.
  */
+
+export const ALTITUDES = [3000, 2500, 2000, 1500, 1000];
 
 export interface PuntoConfig {
   id: string;
   nombre: string;
-  /**
-   * Código INE de 5 dígitos del municipio (el listado /maestro/municipios de
-   * AEMET OpenData suele mostrarlo como "idNNNNN"). RELLENAR: mientras esté
-   * vacío el punto se omite.
-   */
-  municipioId: string;
   lat: number;
   lon: number;
+  altitudBase: number; // altitud del lugar (informativa)
+  /** Altitud a la que se calcula el resumen diario (isla). Debe estar en `altitudes`. */
+  altitudRef: number;
+  altitudes: number[];
 }
 
 export interface ZonaConfig {
   id: string;
   nombre: string;
-  proveedor: "aemet";
-  /** Zona de alta montaña: solo estas pueden mostrar el bloque de aludes en /meteo/. */
+  /** Solo las zonas de alta montaña pueden mostrar aludes en /meteo/. */
   altaMontana: boolean;
-  /** Completar el isocero con Open-Meteo (NO oficial) cuando no venga de AEMET. */
-  isoceroFallback: boolean;
   puntos: PuntoConfig[];
-  aludes?: { paginaUrl: string; boletinUrl: string };
+  /**
+   * Boletín del Centro de Aludes de Aragón. `regionIds`: prefijos de región a
+   * incluir (vacío = todas las del archivo). Rellenar al ver el XML real.
+   */
+  aludes?: { regionIds: string[] };
 }
 
+// Puntos de ejemplo: sustituir/ampliar por los de tus rutas.
 export const ZONAS: ZonaConfig[] = [
   {
     id: "pirineo-oscense",
     nombre: "Pirineo oscense",
-    proveedor: "aemet",
     altaMontana: true,
-    isoceroFallback: true,
     puntos: [
-      { id: "benasque", nombre: "Benasque", municipioId: "22048", lat: 42.604, lon: 0.523 },
-      { id: "jaca", nombre: "Jaca", municipioId: "22137", lat: 42.571, lon: -0.549 },
-      { id: "ainsa", nombre: "Aínsa", municipioId: "22010", lat: 42.431, lon: -0.149 },
-      { id: "arcaros", nombre: "Arcarós", municipioId: "22029", lat: 42.655, lon: -0.298 },
-      { id: "biescas", nombre: "Biescas", municipioId: "22065", lat: 42.661, lon: -0.312 },
-      { id: "bielsa", nombre: "Bielsa", municipioId: "22068", lat: 42.566, lon: 0.412 },
-      { id: "broto", nombre: "Broto", municipioId: "22089", lat: 42.521, lon: -0.345 },
-      { id: "burgui", nombre: "Burgui", municipioId: "22098", lat: 42.822, lon: -0.741 },
-      { id: "camp", nombre: "Camp", municipioId: "22106", lat: 42.743, lon: 0.251 },
-      { id: "fanlo", nombre: "Fanlo", municipioId: "22118", lat: 42.464, lon: -0.194 },
-      { id: "gistaín", nombre: "Gistaín", municipioId: "22133", lat: 42.690, lon: -0.389 },
-      { id: "panticosa", nombre: "Panticosa", municipioId: "22221", lat: 42.717, lon: -0.277 },
-      { id: "plan", nombre: "Pla", municipioId: "22234", lat: 42.439, lon: 0.270 },
-      { id: "puertolas", nombre: "Puértolas", municipioId: "22244", lat: 42.342, lon: 0.138 },
-      { id: "sallent", nombre: "Sallent de Gállego", municipioId: "22267", lat: 42.767, lon: -0.306 },
-      { id: "satue", nombre: "Satué", municipioId: "22274", lat: 42.717, lon: -0.489 },
-      { id: "torla", nombre: "Torla", municipioId: "22295", lat: 42.600, lon: -0.479 },
-      { id: "tramacastilla", nombre: "Tramacastilla de Tena", municipioId: "22299", lat: 42.722, lon: -0.367 },
-      { id: "unchastegui", nombre: "Unchastegui", municipioId: "22308", lat: 42.906, lon: -0.608 },
-      { id: "useros", nombre: "Useros", municipioId: "22310", lat: 42.874, lon: -0.823 },
-      { id: "valcarlos", nombre: "Valcarlos", municipioId: "22318", lat: 42.950, lon: -1.283 },
-      { id: "yebra", nombre: "Yébra de Basa", municipioId: "22326", lat: 42.717, lon: -0.541 },
+      { id: "benasque", nombre: "Benasque", lat: 42.604, lon: 0.523, altitudBase: 1138, altitudRef: 1500, altitudes: ALTITUDES },
+      { id: "jaca", nombre: "Jaca", lat: 42.571, lon: -0.549, altitudBase: 820, altitudRef: 1500, altitudes: ALTITUDES },
+      { id: "ainsa", nombre: "Aínsa", lat: 42.431, lon: -0.149, altitudBase: 580, altitudRef: 1500, altitudes: ALTITUDES },
+      { id: "arcaros", nombre: "Arcarós", lat: 42.655, lon: -0.298, altitudBase: 1335, altitudRef: 1500, altitudes: ALTITUDES },
+      { id: "biescas", nombre: "Biescas", lat: 42.661, lon: -0.312, altitudBase: 627, altitudRef: 1500, altitudes: ALTITUDES },
+      { id: "bielsa", nombre: "Bielsa", lat: 42.566, lon: 0.412, altitudBase: 970, altitudRef: 1500, altitudes: ALTITUDES },
+      { id: "broto", nombre: "Broto", lat: 42.521, lon: -0.345, altitudBase: 905, altitudRef: 1500, altitudes: ALTITUDES },
+      { id: "burgui", nombre: "Burgui", lat: 42.822, lon: -0.741, altitudBase: 870, altitudRef: 1500, altitudes: ALTITUDES },
+      { id: "camp", nombre: "Camp", lat: 42.743, lon: 0.251, altitudBase: 1570, altitudRef: 1500, altitudes: ALTITUDES },
+      { id: "fanlo", nombre: "Fanlo", lat: 42.464, lon: -0.194, altitudBase: 915, altitudRef: 1500, altitudes: ALTITUDES },
+      { id: "gistaín", nombre: "Gistaín", lat: 42.690, lon: -0.389, altitudBase: 1150, altitudRef: 1500, altitudes: ALTITUDES },
+      { id: "panticosa", nombre: "Panticosa", lat: 42.717, lon: -0.277, altitudBase: 1180, altitudRef: 1500, altitudes: ALTITUDES },
+      { id: "plan", nombre: "Pla", lat: 42.439, lon: 0.270, altitudBase: 1495, altitudRef: 1500, altitudes: ALTITUDES },
+      { id: "puertolas", nombre: "Puértolas", lat: 42.342, lon: 0.138, altitudBase: 850, altitudRef: 1500, altitudes: ALTITUDES },
+      { id: "sallent", nombre: "Sallent de Gállego", lat: 42.775, lon: -0.337, altitudBase: 1305, altitudRef: 1500, altitudes: ALTITUDES },
+      { id: "satue", nombre: "Satué", lat: 42.717, lon: -0.489, altitudBase: 1115, altitudRef: 1500, altitudes: ALTITUDES },
+      { id: "torla", nombre: "Torla", lat: 42.600, lon: -0.479, altitudBase: 1360, altitudRef: 1500, altitudes: ALTITUDES },
+      { id: "tramacastilla", nombre: "Tramacastilla de Tena", lat: 42.722, lon: -0.367, altitudBase: 1327, altitudRef: 1500, altitudes: ALTITUDES },
+      { id: "unchastegui", nombre: "Unchastegui", lat: 42.906, lon: -0.608, altitudBase: 1180, altitudRef: 1500, altitudes: ALTITUDES },
+      { id: "useros", nombre: "Useros", lat: 42.874, lon: -0.823, altitudBase: 1105, altitudRef: 1500, altitudes: ALTITUDES },
+      { id: "valcarlos", nombre: "Valcarlos", lat: 42.950, lon: -1.283, altitudBase: 760, altitudRef: 1500, altitudes: ALTITUDES },
+      { id: "yebra", nombre: "Yébra de Basa", lat: 42.717, lon: -0.541, altitudBase: 905, altitudRef: 1500, altitudes: ALTITUDES },
     ],
-    aludes: {
-      paginaUrl: "https://www.aemet.es/es/eltiempo/prediccion/montana?p=arn1&w=1",
-      boletinUrl: "https://www.aemet.es/es/eltiempo/prediccion/montana/boletin_peligro_aludes",
-    },
+    aludes: { regionIds: [] },
   },
 ];
+
+/** XML más reciente según la página Open Data del Centro de Aludes. VERIFICAR con curl (ver memoria). */
+export const ALUDES_XML_POR_DEFECTO = "https://static-aludes.aragon.es/bulletins/latest/ES-CT-L_es.xml";
+export const ALUDES_HOME = "https://aludes.aragon.es/";

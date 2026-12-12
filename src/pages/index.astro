@@ -1,49 +1,98 @@
 ---
-import Base from "@/layouts/Base.astro";
+import Base from "../layouts/Base.astro";
 ---
-<Base>
-  <div class="space-y-6">
-    <div>
-      <h1 class="text-3xl font-bold text-primary-900 dark:text-primary-50">Previsión de montaña</h1>
-      <p class="mt-2 text-primary-600 dark:text-primary-300">
-        Consulta la previsión por zona y punto.
-      </p>
+
+<Base title="SQLP Meteo - Previsión meteorológica de Aragón">
+  <div class="space-y-8">
+    <!-- Selectores -->
+    <div
+      class="bg-white dark:bg-primary-900 rounded-xl border border-primary-200 dark:border-primary-700 shadow-lg p-6"
+    >
+      <h2 class="text-xl font-semibold text-primary-900 dark:text-primary-50 mb-4">Selecciona zona y punto</h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div>
+          <label for="zona-select" class="block text-sm font-medium text-primary-600 dark:text-primary-300 mb-2">
+            Zona
+          </label>
+          <select
+            id="zona-select"
+            class="w-full px-3 py-2 border border-primary-200 dark:border-primary-700 rounded-lg bg-white dark:bg-primary-800 text-primary-900 dark:text-primary-50"
+          >
+            <option value="">Cargando zonas...</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="punto-select" class="block text-sm font-medium text-primary-600 dark:text-primary-300 mb-2">
+            Punto
+          </label>
+          <select
+            id="punto-select"
+            class="w-full px-3 py-2 border border-primary-200 dark:border-primary-700 rounded-lg bg-white dark:bg-primary-800 text-primary-900 dark:text-primary-50"
+          >
+            <option value="">Selecciona zona primero</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="estado-carga" class="hidden mt-4 p-3 bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-100 rounded-lg">
+        Cargando datos...
+      </div>
+
+      <div id="estado-error" class="hidden mt-4 p-3 bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-100 rounded-lg">
+      </div>
     </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-      <div>
-        <label for="zona" class="block text-sm font-medium text-primary-900 dark:text-primary-50 mb-2">
-          Zona
-        </label>
-        <select id="zona" class="w-full px-3 py-2 bg-white dark:bg-primary-900 border border-primary-200 dark:border-primary-700 rounded-lg text-primary-900 dark:text-primary-50">
-          <option value="">Cargando zonas...</option>
-        </select>
-      </div>
-      <div>
-        <label for="punto" class="block text-sm font-medium text-primary-900 dark:text-primary-50 mb-2">
-          Punto
-        </label>
-        <select id="punto" class="w-full px-3 py-2 bg-white dark:bg-primary-900 border border-primary-200 dark:border-primary-700 rounded-lg text-primary-900 dark:text-primary-50">
-          <option value="">Selecciona una zona</option>
-        </select>
+    <!-- Resumen de 7 días -->
+    <div
+      class="bg-white dark:bg-primary-900 rounded-xl border border-primary-200 dark:border-primary-700 shadow-lg p-6"
+    >
+      <h2 class="text-xl font-semibold text-primary-900 dark:text-primary-50 mb-4">Resumen 7 días</h2>
+      <div id="resumen-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="text-center text-primary-600 dark:text-primary-300">Selecciona zona y punto</div>
       </div>
     </div>
 
-    <div id="info" class="text-sm text-primary-600 dark:text-primary-300"></div>
-    <p id="atribucion" class="text-sm text-primary-600 dark:text-primary-300"></p>
-    <div id="error" class="text-sm text-red-600 dark:text-red-400 hidden"></div>
-    <div id="loading" class="text-center text-primary-600 dark:text-primary-300 hidden" role="status"></div>
-    
-    <div id="aludes" class="hidden bg-yellow-50 dark:bg-yellow-900/20 p-4 rounded-lg border border-yellow-200 dark:border-yellow-700"></div>
-    
-    <div id="dias" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    <!-- Meteograma -->
+    <div
+      class="bg-white dark:bg-primary-900 rounded-xl border border-primary-200 dark:border-primary-700 shadow-lg p-6 overflow-hidden"
+    >
+      <h2 class="text-xl font-semibold text-primary-900 dark:text-primary-50 mb-4">Meteograma (3 horas)</h2>
+      <div id="meteograma-container" class="overflow-x-auto">
+        <div class="text-center text-primary-600 dark:text-primary-300 py-8">Selecciona zona y punto</div>
+      </div>
+    </div>
 
-    <p class="border-t border-primary-200 dark:border-primary-700 pt-4 text-sm text-primary-600 dark:text-primary-300">
-      Información orientativa; consulta los boletines oficiales antes de salir.
-    </p>
+    <!-- Tabla por altitud -->
+    <div
+      class="bg-white dark:bg-primary-900 rounded-xl border border-primary-200 dark:border-primary-700 shadow-lg p-6 overflow-x-auto"
+    >
+      <h2 class="text-xl font-semibold text-primary-900 dark:text-primary-50 mb-4">Previsión por altitud</h2>
+      <div id="tabla-container" class="text-center text-primary-600 dark:text-primary-300">
+        Selecciona zona y punto
+      </div>
+    </div>
+
+    <!-- Aludes -->
+    <div
+      class="bg-white dark:bg-primary-900 rounded-xl border border-primary-200 dark:border-primary-700 shadow-lg p-6"
+    >
+      <h2 class="text-xl font-semibold text-primary-900 dark:text-primary-50 mb-4">Aludes</h2>
+      <div id="aludes-container" class="text-center text-primary-600 dark:text-primary-300">
+        Selecciona zona
+      </div>
+    </div>
+
+    <!-- Atribución -->
+    <div class="text-center text-xs text-primary-600 dark:text-primary-400">
+      <div id="atribucion">Datos de Open-Meteo y Centro de Aludes de Aragón</div>
+      <div id="actualizacion-warning" class="hidden mt-2 p-2 bg-yellow-100 dark:bg-yellow-900 text-yellow-800 dark:text-yellow-100 rounded">
+        Los datos no se han actualizado en más de 12 horas
+      </div>
+    </div>
   </div>
 </Base>
 
 <script>
-  import "../scripts/meteo";
+  import "../scripts/meteo.ts";
 </script>

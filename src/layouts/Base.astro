@@ -1,35 +1,71 @@
 ---
-import "@/styles/global.css";
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const { title = "SQLP Meteo", description = "Previsión meteorológica de Aragón" } = Astro.props;
 ---
+
 <!DOCTYPE html>
-<html lang="es" class={Astro.locals.theme || "light"}>
+<html lang="es">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Meteo de Montaña</title>
-    <script>
-      const theme = localStorage.getItem("theme") || "light";
-      if (theme === "dark") {
-        document.documentElement.classList.add("dark");
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <style is:global>
+      :root {
+        --primary-50: #fafafa;
+        --primary-100: #f5f5f5;
+        --primary-200: #e5e5e5;
+        --primary-300: #d4d4d4;
+        --primary-400: #a3a3a3;
+        --primary-500: #737373;
+        --primary-600: #525252;
+        --primary-700: #404040;
+        --primary-800: #262626;
+        --primary-900: #0a0a0a;
+        --highlight-400: #60a5fa;
+        --highlight-600: #2563eb;
+        color-scheme: light;
       }
-      window.toggleTheme = () => {
-        const isDark = document.documentElement.classList.toggle("dark");
-        localStorage.setItem("theme", isDark ? "dark" : "light");
-      };
-    </script>
+
+      html.dark {
+        color-scheme: dark;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: system-ui, -apple-system, sans-serif;
+        background-color: var(--primary-50);
+        color: var(--primary-900);
+      }
+
+      html.dark body {
+        background-color: var(--primary-900);
+        color: var(--primary-50);
+      }
+    </style>
   </head>
   <body>
-    <header class="bg-white dark:bg-primary-900 border-b border-primary-200 dark:border-primary-700">
-      <div class="max-w-4xl mx-auto px-4 py-4 flex justify-between items-center">
-        <a href="https://www.soloquedalopeor.com" class="text-primary-900 dark:text-primary-50 font-bold">
-          ← Volver a SQLP
+    <header class="bg-white dark:bg-primary-800 border-b border-primary-200 dark:border-primary-700 shadow-sm">
+      <div class="max-w-7xl mx-auto px-4 py-6">
+        <a
+          href="https://www.soloquedalopeor.com"
+          class="text-2xl font-bold text-highlight-600 dark:text-highlight-400 hover:opacity-80"
+        >
+          SQLP Meteo
         </a>
-        <button onclick="window.toggleTheme?.()" class="text-primary-600 dark:text-primary-300 hover:text-primary-900 dark:hover:text-primary-50">
-          🌙
-        </button>
       </div>
     </header>
-    <main class="max-w-4xl mx-auto px-4 py-8">
+
+    <main class="max-w-7xl mx-auto px-4 py-8">
       <slot />
     </main>
   </body>
