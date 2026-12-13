@@ -1,98 +1,46 @@
 ---
 import Base from "../layouts/Base.astro";
+const sel = "min-h-[44px] rounded-lg border border-primary-200 dark:border-primary-700 bg-white dark:bg-primary-900 px-3 text-sm text-primary-900 dark:text-primary-50";
+const tarjeta = "rounded-2xl border border-primary-200 dark:border-primary-700 bg-white dark:bg-primary-900 p-5 shadow-lg";
 ---
-
-<Base title="SQLP Meteo - Previsión meteorológica de Aragón">
-  <div class="space-y-8">
-    <!-- Selectores -->
-    <div
-      class="bg-white dark:bg-primary-900 rounded-xl border border-primary-200 dark:border-primary-700 shadow-lg p-6"
-    >
-      <h2 class="text-xl font-semibold text-primary-900 dark:text-primary-50 mb-4">Selecciona zona y punto</h2>
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div>
-          <label for="zona-select" class="block text-sm font-medium text-primary-600 dark:text-primary-300 mb-2">
-            Zona
-          </label>
-          <select
-            id="zona-select"
-            class="w-full px-3 py-2 border border-primary-200 dark:border-primary-700 rounded-lg bg-white dark:bg-primary-800 text-primary-900 dark:text-primary-50"
-          >
-            <option value="">Cargando zonas...</option>
-          </select>
-        </div>
-
-        <div>
-          <label for="punto-select" class="block text-sm font-medium text-primary-600 dark:text-primary-300 mb-2">
-            Punto
-          </label>
-          <select
-            id="punto-select"
-            class="w-full px-3 py-2 border border-primary-200 dark:border-primary-700 rounded-lg bg-white dark:bg-primary-800 text-primary-900 dark:text-primary-50"
-          >
-            <option value="">Selecciona zona primero</option>
-          </select>
-        </div>
+<Base title="Meteo de montaña | Solo que da lo peor">
+  <main class="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-8">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <h1 class="text-3xl font-bold tracking-tight">Meteo de montaña</h1>
+        <p id="titulo-punto" class="mt-1 text-sm text-primary-600 dark:text-primary-300">Cargando…</p>
       </div>
-
-      <div id="estado-carga" class="hidden mt-4 p-3 bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-100 rounded-lg">
-        Cargando datos...
-      </div>
-
-      <div id="estado-error" class="hidden mt-4 p-3 bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-100 rounded-lg">
+      <div class="flex flex-wrap gap-3">
+        <label class="flex flex-col gap-1 text-xs font-semibold text-primary-600 dark:text-primary-300">Zona
+          <select id="sel-zona" class={sel}></select></label>
+        <label class="flex flex-col gap-1 text-xs font-semibold text-primary-600 dark:text-primary-300">Punto
+          <select id="sel-punto" class={sel}></select></label>
+        <label class="flex flex-col gap-1 text-xs font-semibold text-primary-600 dark:text-primary-300">Altitud
+          <select id="sel-alt" class={sel}></select></label>
       </div>
     </div>
 
-    <!-- Resumen de 7 días -->
-    <div
-      class="bg-white dark:bg-primary-900 rounded-xl border border-primary-200 dark:border-primary-700 shadow-lg p-6"
-    >
-      <h2 class="text-xl font-semibold text-primary-900 dark:text-primary-50 mb-4">Resumen 7 días</h2>
-      <div id="resumen-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="text-center text-primary-600 dark:text-primary-300">Selecciona zona y punto</div>
-      </div>
-    </div>
+    <div id="estado" class="hidden" role="status" aria-live="polite"></div>
 
-    <!-- Meteograma -->
-    <div
-      class="bg-white dark:bg-primary-900 rounded-xl border border-primary-200 dark:border-primary-700 shadow-lg p-6 overflow-hidden"
-    >
-      <h2 class="text-xl font-semibold text-primary-900 dark:text-primary-50 mb-4">Meteograma (3 horas)</h2>
-      <div id="meteograma-container" class="overflow-x-auto">
-        <div class="text-center text-primary-600 dark:text-primary-300 py-8">Selecciona zona y punto</div>
-      </div>
-    </div>
+    <section class={tarjeta}>
+      <h2 class="text-lg font-semibold">Próximos 7 días</h2>
+      <p class="mb-4 text-sm text-primary-600 dark:text-primary-300">Resumen diario a la altitud elegida.</p>
+      <div id="slot-resumen"></div>
+    </section>
+    <section class={tarjeta}>
+      <h2 class="text-lg font-semibold">Meteograma</h2>
+      <p class="mb-4 text-sm text-primary-600 dark:text-primary-300">Cada columna es un intervalo de 3 horas.</p>
+      <div id="slot-meteograma"></div>
+    </section>
+    <section class={tarjeta}>
+      <h2 class="text-lg font-semibold">Detalle por altitud y franja</h2>
+      <p class="mb-4 text-sm text-primary-600 dark:text-primary-300">Mañana (9 h), tarde (15 h) y noche (21 h) de cada día.</p>
+      <div id="slot-tabla"></div>
+    </section>
+    <div id="slot-aludes"></div>
 
-    <!-- Tabla por altitud -->
-    <div
-      class="bg-white dark:bg-primary-900 rounded-xl border border-primary-200 dark:border-primary-700 shadow-lg p-6 overflow-x-auto"
-    >
-      <h2 class="text-xl font-semibold text-primary-900 dark:text-primary-50 mb-4">Previsión por altitud</h2>
-      <div id="tabla-container" class="text-center text-primary-600 dark:text-primary-300">
-        Selecciona zona y punto
-      </div>
-    </div>
-
-    <!-- Aludes -->
-    <div
-      class="bg-white dark:bg-primary-900 rounded-xl border border-primary-200 dark:border-primary-700 shadow-lg p-6"
-    >
-      <h2 class="text-xl font-semibold text-primary-900 dark:text-primary-50 mb-4">Aludes</h2>
-      <div id="aludes-container" class="text-center text-primary-600 dark:text-primary-300">
-        Selecciona zona
-      </div>
-    </div>
-
-    <!-- Atribución -->
-    <div class="text-center text-xs text-primary-600 dark:text-primary-400">
-      <div id="atribucion">Datos de Open-Meteo y Centro de Aludes de Aragón</div>
-      <div id="actualizacion-warning" class="hidden mt-2 p-2 bg-yellow-100 dark:bg-yellow-900 text-yellow-800 dark:text-yellow-100 rounded">
-        Los datos no se han actualizado en más de 12 horas
-      </div>
-    </div>
-  </div>
+    <p id="pie" class="text-xs text-primary-600 dark:text-primary-300"></p>
+    <p class="text-xs text-primary-600 dark:text-primary-300">Información orientativa basada en modelos meteorológicos. Consulta los boletines oficiales antes de salir.</p>
+  </main>
+  <script>import "../scripts/meteo";</script>
 </Base>
-
-<script>
-  import "../scripts/meteo.ts";
-</script>

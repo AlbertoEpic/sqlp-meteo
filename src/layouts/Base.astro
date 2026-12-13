@@ -1,72 +1,36 @@
 ---
-interface Props {
-  title?: string;
-  description?: string;
-}
-
-const { title = "SQLP Meteo", description = "Previsión meteorológica de Aragón" } = Astro.props;
+/**
+ * Layout mínimo del proyecto meteo. Sustituye el CSS global y el modo oscuro por los de SQLP
+ * (copia tailwind.config, postcss.config y el CSS de variables) para que ambas webs casen.
+ */
+import "../styles/global.css";
+interface Props { title: string; description?: string }
+const { title, description = "Previsión meteorológica y boletín de aludes para actividades de montaña." } = Astro.props;
 ---
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
   <head>
-    <meta charset="UTF-8" />
+    <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title}</title>
     <meta name="description" content={description} />
-    <style is:global>
-      :root {
-        --primary-50: #fafafa;
-        --primary-100: #f5f5f5;
-        --primary-200: #e5e5e5;
-        --primary-300: #d4d4d4;
-        --primary-400: #a3a3a3;
-        --primary-500: #737373;
-        --primary-600: #525252;
-        --primary-700: #404040;
-        --primary-800: #262626;
-        --primary-900: #0a0a0a;
-        --highlight-400: #60a5fa;
-        --highlight-600: #2563eb;
-        color-scheme: light;
-      }
-
-      html.dark {
-        color-scheme: dark;
-      }
-
-      * {
-        margin: 0;
-        padding: 0;
-        box-sizing: border-box;
-      }
-
-      body {
-        font-family: system-ui, -apple-system, sans-serif;
-        background-color: var(--primary-50);
-        color: var(--primary-900);
-      }
-
-      html.dark body {
-        background-color: var(--primary-900);
-        color: var(--primary-50);
-      }
-    </style>
+    <title>{title}</title>
+    <script is:inline>
+      // Modo oscuro por clase "dark": reutiliza aquí la lógica que ya tienes en SQLP si es distinta.
+      (function () {
+        var t = null;
+        try { t = localStorage.getItem("theme"); } catch (e) {}
+        var oscuro = t ? t === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+        document.documentElement.classList.toggle("dark", oscuro);
+      })();
+    </script>
   </head>
-  <body>
-    <header class="bg-white dark:bg-primary-800 border-b border-primary-200 dark:border-primary-700 shadow-sm">
-      <div class="max-w-7xl mx-auto px-4 py-6">
-        <a
-          href="https://www.soloquedalopeor.com"
-          class="text-2xl font-bold text-highlight-600 dark:text-highlight-400 hover:opacity-80"
-        >
-          SQLP Meteo
-        </a>
+  <body class="min-h-screen bg-primary-50 text-primary-900 dark:bg-primary-900 dark:text-primary-50 antialiased">
+    <header class="border-b border-primary-200 dark:border-primary-700">
+      <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
+        <a href="https://www.soloquedalopeor.com" class="text-sm font-semibold hover:underline">Solo que da lo peor</a>
+        <span class="text-sm text-primary-600 dark:text-primary-300">Meteo de montaña</span>
       </div>
     </header>
-
-    <main class="max-w-7xl mx-auto px-4 py-8">
-      <slot />
-    </main>
+    <slot />
   </body>
 </html>
