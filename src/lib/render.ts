@@ -44,25 +44,9 @@ const ETIQUETA_ICONO: Record<Icono, string> = {
   sun: "Despejado", partly: "Nubes y claros", cloud: "Nuboso", fog: "Niebla", rain: "Lluvia", snow: "Nieve", storm: "Tormenta",
 };
 
+/** Iconos Meteocons (estilo fill, MIT) servidos desde /iconos. */
 export function icono(k: Icono, s = 28): string {
-  const rayos = Array.from({ length: 8 }, (_, j) => (j * Math.PI) / 4).map(
-    (a) => `<line x1="${(16 + 8 * Math.cos(a)).toFixed(1)}" y1="${(16 + 8 * Math.sin(a)).toFixed(1)}" x2="${(16 + 11 * Math.cos(a)).toFixed(1)}" y2="${(16 + 11 * Math.sin(a)).toFixed(1)}" stroke="#d99a00" stroke-width="2" stroke-linecap="round"/>`,
-  ).join("");
-  const sol = `<circle cx="16" cy="16" r="5" fill="#f2b01e"/>${rayos}`;
-  const nube = '<g fill="#7d8c97"><circle cx="12" cy="19" r="5"/><circle cx="19" cy="16" r="6.5"/><circle cx="24" cy="20" r="4"/><rect x="12" y="19" width="12" height="5"/></g>';
-  const alta = `<g transform="translate(0,-4)">${nube}</g>`;
-  const gotas = [12, 18, 24].map((x) => `<line x1="${x}" y1="25" x2="${x - 2}" y2="29" stroke="#2f6fe4" stroke-width="2" stroke-linecap="round"/>`).join("");
-  const copos = [[12, 26], [18, 28], [24, 26]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.7" fill="#4a86d8"/>`).join("");
-  const cuerpo: Record<Icono, string> = {
-    sun: sol,
-    partly: `<g transform="translate(-3,-4) scale(.8)">${sol}</g><g transform="translate(2,2) scale(.85)">${nube}</g>`,
-    cloud: nube,
-    fog: `<g transform="translate(0,-4)">${nube}</g>` + [25, 28].map((y) => `<line x1="8" y1="${y}" x2="26" y2="${y}" stroke="#7d8c97" stroke-width="2" stroke-linecap="round"/>`).join(""),
-    rain: alta + gotas,
-    snow: alta + copos,
-    storm: alta + '<polygon points="17,22 13,28 16,28 14,32 20,25 17,25" fill="#f2b01e"/>',
-  };
-  return `<svg width="${s}" height="${s}" viewBox="0 0 32 32" role="img" aria-label="${ETIQUETA_ICONO[k]}">${cuerpo[k]}</svg>`;
+  return `<img src="/iconos/${k}.svg" width="${s}" height="${s}" alt="${ETIQUETA_ICONO[k]}" class="inline-block max-w-full h-auto" loading="lazy" decoding="async"/>`;
 }
 
 const PARADAS: [number, [number, number, number]][] = [
@@ -96,14 +80,14 @@ export function resumen(d: PuntoDetalle, k: number): string {
     const fl = idx.map((i) => d.isocero[i]).filter((x): x is number => x !== null);
     const r50 = (v: number) => num(Math.round(v / 50) * 50);
     const prec = nieve >= 1 ? `${Math.round(nieve)} cm de nieve` : mm >= 1 ? `${Math.round(mm)} mm de lluvia` : "Sin precipitación";
-    return `<li class="flex flex-col items-start gap-1 rounded-xl border border-primary-200 dark:border-primary-700 p-3">
-      <span class="text-sm font-bold ${STRONG}">${etiqueta(fecha)}</span>${icono(c.icono, 40)}
+    return `<li class="flex flex-col items-center gap-1 rounded-xl border border-primary-200 dark:border-primary-700 p-2 text-center">
+      <span class="text-sm font-bold ${STRONG}">${etiqueta(fecha)}</span><span class="my-1 flex w-full justify-center">${icono(c.icono, 100)}</span>
       <span class="text-xl ${STRONG}">${t.length ? `<b>${Math.round(Math.max(...t))}°</b> / ${Math.round(Math.min(...t))}°` : "–"}</span>
       <span class="text-xs ${MUTED}">${prec}</span>
       ${fl.length ? `<span class="text-xs ${MUTED}">Isocero ${r50(Math.min(...fl))} a ${r50(Math.max(...fl))} m</span>` : ""}
     </li>`;
   });
-  return `<ul class="grid gap-2.5 [grid-template-columns:repeat(auto-fit,minmax(138px,1fr))]">${tarjetas.join("")}</ul>`;
+  return `<div class="overflow-x-auto"><ul class="grid min-w-[760px] grid-flow-col auto-cols-fr gap-2">${tarjetas.join("")}</ul></div>`;
 }
 
 /* ---------- Meteograma ---------- */
@@ -350,7 +334,7 @@ export function seccionNieve(d: PuntoDetalle, k: number): string {
   const p1 = textoPeriodo(d, k, dias.slice(0, 3).flatMap((x) => x.idx).filter((i) => i >= i0), hoy);
   const p2 = textoPeriodo(d, k, dias.slice(3).flatMap((x) => x.idx), hoy);
 
-  return `<div class="grid gap-2.5 [grid-template-columns:repeat(auto-fit,minmax(190px,1fr))]">
+  return `<div class="grid gap-2.5 [grid-template-columns:repeat(auto-fit,minmax(150px,1fr))]">
     ${stat(`Espesor de nieve a ${num(nv.altitud)} m`, esp === null ? "–" : `${num(esp)} cm`)}
     ${stat("Nieve en las últimas 24 / 48 / 72 h", `${cm(ant(1))} / ${cm(ant(2))} / ${cm(ant(3))} cm`)}
     ${stat("Nieve próximas 24 / 48 / 72 h", `${cm(prox(1))} / ${cm(prox(2))} / ${cm(prox(3))} cm`)}
