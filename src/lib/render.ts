@@ -19,6 +19,8 @@ const etiqueta = (fecha: string): string => {
 };
 const hora = (h: string): number => Number(h.slice(11, 13));
 const suma = (a: number[]): number => a.reduce((x, y) => x + y, 0);
+const RUMBOS = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSO", "SO", "OSO", "O", "ONO", "NO", "NNO"];
+const rumbo = (grados: number): string => RUMBOS[Math.round((((grados % 360) + 360) % 360) / 22.5) % 16];
 
 function porDia(d: PuntoDetalle): { fecha: string; idx: number[] }[] {
   const m = new Map<string, number[]>();
@@ -201,23 +203,26 @@ export function tabla(d: PuntoDetalle, k: number): string {
   const nv = d.niveles[k];
   const dias = porDia(d);
   const cols = dias.flatMap(({ idx }) => [9, 15, 21].map((h) => idx.find((i) => hora(d.horas[i]) === h) ?? null));
-  const td = (inner: string, estilo = "") => `<td class="h-10 w-12 min-w-12 border-b border-primary-200 dark:border-primary-700 text-center text-xs ${STRONG}"${estilo ? ` style="${estilo}"` : ""}>${inner}</td>`;
-  const th = (txt: string, sub = "") => `<th scope="row" class="sticky left-0 z-10 w-[132px] min-w-[132px] border-b border-primary-200 dark:border-primary-700 bg-white dark:bg-primary-900 px-2 py-1.5 text-left text-xs font-semibold ${STRONG}">${txt}${sub ? `<span class="block text-[11px] font-normal ${MUTED}">${sub}</span>` : ""}</th>`;
+  const td = (inner: string, estilo = "") => `<td class="h-10 overflow-hidden border-b border-primary-200 dark:border-primary-700 text-center text-xs ${STRONG}"${estilo ? ` style="${estilo}"` : ""}>${inner}</td>`;
+  const th = (txt: string, sub = "") => `<th scope="row" class="sticky left-0 z-10 w-[96px] min-w-[96px] border-b border-primary-200 dark:border-primary-700 bg-white dark:bg-primary-900 px-2 py-1.5 text-left text-xs font-semibold ${STRONG}">${txt}${sub ? `<span class="block text-[11px] font-normal ${MUTED}">${sub}</span>` : ""}</th>`;
   const fila = (cab: string, f: (j: number) => string) => `<tr>${cab}${cols.map((j) => (j === null ? td("–") : f(j))).join("")}</tr>`;
   const val = (v: number) => (v >= 0.1 ? v.toFixed(1) : "–");
 
-  const cab1 = `<tr><th rowspan="2" scope="col" class="sticky left-0 z-10 w-[132px] min-w-[132px] bg-white dark:bg-primary-900 px-2 text-left text-xs font-semibold ${STRONG}">Franja</th>` +
-    dias.map(({ fecha }) => `<th colspan="3" scope="colgroup" class="border-l-2 border-white dark:border-primary-900 bg-primary-200 dark:bg-primary-700 py-1.5 text-xs ${STRONG}">${etiqueta(fecha)}</th>`).join("") + "</tr>";
+  const cab1 = `<tr><th rowspan="2" scope="col" class="sticky left-0 z-10 w-[96px] min-w-[96px] bg-white dark:bg-primary-900 px-2 text-left text-xs font-semibold ${STRONG}">Franja</th>` +
+    dias.map(({ fecha }) => { const s = d.sol?.find((x) => x.fecha === fecha); return `<th colspan="3" scope="colgroup" class="border-l-2 border-white dark:border-primary-900 bg-primary-200 dark:bg-primary-700 py-1.5 text-xs ${STRONG}">${etiqueta(fecha)}${s ? `<span class="block text-[11px] font-normal">Sol ${s.sale} a ${s.pone}</span>` : ""}</th>`; }).join("") + "</tr>";
   const cab2 = "<tr>" + dias.flatMap(() => ["Mañ.", "Tarde", "Noche"].map((s) => `<th scope="col" class="py-1 text-[11px] font-medium ${MUTED}">${s}</th>`)).join("") + "</tr>";
 
   const filas = [
-    fila(th("Cielo"), (j) => td(icono(cielo(nv.cielo[j]).icono, 24))),
+    fila(th("Cielo"), (j) => { const c = cielo(nv.cielo[j]); return td(`<span class="inline-block" title="${esc(c.descripcion)}">${icono(c.icono, 24)}</span>`); }),
     fila(th("Viento", "km/h"), (j) => {
       const v = nv.viento.vel[j], dir = nv.viento.dir[j];
-      return v === null ? td("–") : td(`<div class="flex flex-col items-center gap-px text-[11px]">${dir === null ? "" : flecha(dir)}<span>${Math.round(v)}</span></div>`, `background:${fondoViento(v)};color:#14201c`);
+      return v === null ? td("–") : td(`<div class="flex flex-col items-center gap-px text-[11px]">${dir === null ? "" : flecha(dir)}<span>${Math.round(v)}</span>${dir === null ? "" : `<span class="text-[10px]">${rumbo(dir)}</span>`}</div>`, `background:${fondoViento(v)};color:#14201c`);
     }),
     fila(th("Nieve", `cm a ${num(nv.altitud)} m`), (j) => td(val(nv.nieve[j]))),
     fila(th("Lluvia", `mm a ${num(nv.altitud)} m`), (j) => td(val(nv.lluvia[j]))),
+    fila(th("Sensación", "°C"), (j) => (nv.sensacion?.[j] == null ? td("–") : td(`${Math.round(nv.sensacion[j] as number)}°`))),
+    fila(th("Humedad", "%"), (j) => (nv.humedad?.[j] == null ? td("–") : td(String(Math.round(nv.humedad[j] as number))))),
+    fila(th("Espesor nieve", "cm (modelo)"), (j) => (nv.espesor?.[j] == null ? td("–") : td(num(nv.espesor[j] as number)))),
     `<tr><th scope="colgroup" colspan="${cols.length + 1}" class="px-2 pb-1 pt-3 text-left text-xs ${MUTED}">Temperatura por altitud (°C)</th></tr>`,
     ...d.niveles.map((n) => fila(th(`${num(n.altitud)} m`), (j) => {
       const t = n.temp[j];
@@ -227,7 +232,135 @@ export function tabla(d: PuntoDetalle, k: number): string {
     })),
     fila(th("Isocero", "m"), (j) => td(d.isocero[j] === null ? "–" : num(d.isocero[j] as number))),
   ];
-  return `<div class="overflow-x-auto"><table class="min-w-[1160px] border-collapse"><thead>${cab1}${cab2}</thead><tbody>${filas.join("")}</tbody></table></div>`;
+  return `<div class="overflow-x-auto"><table class="w-full min-w-[760px] table-fixed border-collapse"><thead>${cab1}${cab2}</thead><tbody>${filas.join("")}</tbody></table></div>`;
+}
+
+/* ---------- Nieve ---------- */
+
+const DIA_LARGO = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
+const franja = (h: number): string => (h < 6 ? "madrugada" : h < 12 ? "mañana" : h < 18 ? "tarde" : "noche");
+const dd = (f: string): string => `${f.slice(8, 10)}/${f.slice(5, 7)}`;
+const cm = (v: number): string => (v >= 10 ? String(Math.round(v)) : v.toFixed(1).replace(".", ","));
+const diasEntre = (a: string, b: string): number => Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86_400_000);
+const FMT_AHORA = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Madrid", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+/** Inicio (hora local de Madrid) del intervalo de 3 h en curso, como "YYYY-MM-DDTHH:00". */
+function slotActual(): string {
+  const s = FMT_AHORA.format(new Date()).replace(/\s+/, "T");
+  const h = Number(s.slice(11, 13));
+  return `${s.slice(0, 11)}${String(h - (h % 3)).padStart(2, "0")}:00`;
+}
+function diaTxt(f: string, hoy: string): string {
+  const n = diasEntre(hoy, f);
+  return n === 0 ? "hoy" : n === 1 ? "mañana" : n === -1 ? "ayer" : `el ${DIA_LARGO[new Date(`${f}T12:00:00Z`).getUTCDay()]}`;
+}
+const cuando = (h: string, hoy: string): string => `${diaTxt(h.slice(0, 10), hoy)} por la ${franja(hora(h))}`;
+const r50 = (v: number): string => num(Math.round(v / 50) * 50);
+
+/** Resumen automático en frases a partir de los datos del modelo (no es un parte oficial). */
+function textoPeriodo(d: PuntoDetalle, k: number, idx: number[], hoy: string): string {
+  if (!idx.length) return "";
+  const nv = d.niveles[k];
+  const nieve = suma(idx.map((i) => nv.nieve[i])), lluvia = suma(idx.map((i) => nv.lluvia[i]));
+  const iNieve = idx.reduce((a, b) => (nv.nieve[b] > nv.nieve[a] ? b : a));
+  const partes: string[] = [];
+  partes.push(
+    nieve < 0.5 ? "Sin nevadas."
+      : nieve < 5 ? `Nevadas débiles (${cm(nieve)} cm en total).`
+      : nieve < 15 ? `Nevadas moderadas (${cm(nieve)} cm en total), más intensas ${cuando(d.horas[iNieve], hoy)}.`
+      : `Nevada importante (${cm(nieve)} cm en total), con el máximo ${cuando(d.horas[iNieve], hoy)}.`,
+  );
+  if (lluvia >= 1) partes.push(`Lluvia (${Math.round(lluvia)} mm en total).`);
+  const t = idx.filter((i) => nv.temp[i] !== null);
+  if (t.length) {
+    const T = (i: number) => nv.temp[i] as number;
+    const iMax = t.reduce((a, b) => (T(b) > T(a) ? b : a)), iMin = t.reduce((a, b) => (T(b) < T(a) ? b : a));
+    partes.push(`Máxima de ${Math.round(T(iMax))} °C ${cuando(d.horas[iMax], hoy)}; mínima de ${Math.round(T(iMin))} °C ${cuando(d.horas[iMin], hoy)}.`);
+    if (T(iMax) > 0 && T(iMin) < 0) partes.push("Ciclos de hielo y deshielo.");
+  }
+  const r = idx.map((i) => ({ i, v: nv.viento.racha[i] ?? nv.viento.vel[i] })).filter((x): x is { i: number; v: number } => x.v !== null);
+  if (r.length) {
+    const m = r.reduce((a, b) => (b.v > a.v ? b : a));
+    partes.push(m.v < 30 ? "Viento flojo." : m.v < 50 ? `Viento moderado (rachas de hasta ${Math.round(m.v)} km/h).` : `Viento fuerte (rachas de hasta ${Math.round(m.v)} km/h, ${cuando(d.horas[m.i], hoy)}).`);
+  }
+  const fl = idx.map((i) => d.isocero[i]).filter((x): x is number => x !== null);
+  if (fl.length) partes.push(`Isocero entre ${r50(Math.min(...fl))} y ${r50(Math.max(...fl))} m.`);
+  return partes.join(" ");
+}
+
+export function seccionNieve(d: PuntoDetalle, k: number): string {
+  const nv = d.niveles[k];
+  const pas = nv.pasado ?? { horas: [], nieve: [], espesor: [] };
+  const slot = slotActual(), hoy = slot.slice(0, 10);
+  const por = 24 / d.intervaloHoras; // intervalos por día
+  const i0 = Math.max(0, d.horas.findIndex((h) => h >= slot));
+  const prox = (n: number) => suma(nv.nieve.slice(i0, i0 + n * por));
+  const ant = (n: number) => suma(pas.nieve.slice(-n * por));
+  const esp = [...pas.espesor].reverse().find((v) => v !== null) ?? (nv.espesor ?? []).find((v) => v !== null) ?? null;
+
+  let proxima = "Sin nieve prevista en 7 días";
+  const jN = nv.nieve.findIndex((v, j) => j >= i0 && v >= 0.1);
+  if (jN >= 0) {
+    const f = d.horas[jN].slice(0, 10);
+    proxima = `${cm(suma(nv.nieve.filter((_, j) => d.horas[j].startsWith(f))))} cm ${diaTxt(f, hoy)}`;
+  }
+  let ultima = "hace más de 7 días";
+  let hU: string | null = null;
+  for (let j = Math.min(i0, nv.nieve.length) - 1; j >= 0 && !hU; j--) if (nv.nieve[j] >= 0.1) hU = d.horas[j];
+  for (let j = pas.nieve.length - 1; j >= 0 && !hU; j--) if (pas.nieve[j] >= 0.1) hU = pas.horas[j];
+  if (hU) ultima = `${diaTxt(hU.slice(0, 10), hoy)} (${dd(hU.slice(0, 10))})`;
+
+  // Gráfico: nevada diaria (barras) y espesor estimado (línea, eje derecho)
+  const pasMap = new Map<string, { cm: number; esp: number | null }>();
+  pas.horas.forEach((h, j) => {
+    const f = h.slice(0, 10);
+    if (f >= hoy) return;
+    const e = pasMap.get(f) ?? { cm: 0, esp: null };
+    e.cm += pas.nieve[j]; e.esp = pas.espesor[j] ?? e.esp; pasMap.set(f, e);
+  });
+  const dias = porDia(d);
+  const barras = [
+    ...[...pasMap].slice(-5).map(([fecha, v]) => ({ fecha, cm: v.cm, esp: v.esp, pasado: true })),
+    ...dias.map(({ fecha, idx }) => {
+      const j12 = idx.find((i) => hora(d.horas[i]) === 12);
+      return { fecha, cm: suma(idx.map((i) => nv.nieve[i])), esp: j12 === undefined ? null : nv.espesor?.[j12] ?? null, pasado: false };
+    }),
+  ];
+  const x0 = 48, x1 = 1052, y0 = 30, h = 150, yb = y0 + h, n = barras.length, w = (x1 - x0) / n;
+  const cmax = Math.max(2, Math.ceil(Math.max(...barras.map((b) => b.cm))));
+  const emax = Math.max(10, Math.ceil(Math.max(0, ...barras.map((b) => b.esp ?? 0)) / 10) * 10);
+  const Y = (v: number) => yb - (h * v) / cmax, YE = (v: number) => yb - (h * v) / emax;
+  const S: string[] = [];
+  barras.forEach((b, i) => {
+    const xc = x0 + (i + 0.5) * w, bw = w * 0.55, bh = (h * b.cm) / cmax;
+    S.push(`<rect x="${(xc - w / 2).toFixed(1)}" y="${y0 - 14}" width="${w.toFixed(1)}" height="${h + 58}" class="fill-primary-200 dark:fill-primary-700" fill-opacity="${i % 2 === 0 ? 0.3 : 0}"/>`);
+    if (b.cm > 0.05) S.push(`<rect x="${(xc - bw / 2).toFixed(1)}" y="${(yb - bh).toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" fill="${b.pasado ? "#cfd8df" : "#bcd9f7"}" stroke="${b.pasado ? "#7d8c97" : "#2f6fe4"}" stroke-width="1"/><text x="${xc.toFixed(1)}" y="${(yb - bh - 5).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="700" class="${T_STRONG}">${cm(b.cm)}</text>`);
+    S.push(`<text x="${xc.toFixed(1)}" y="${yb + 18}" text-anchor="middle" font-size="11" class="${T_MUTED}">${etiqueta(b.fecha)}</text>`);
+  });
+  const iHoy = barras.findIndex((b) => !b.pasado);
+  if (iHoy > 0) S.push(`<line x1="${x0 + iHoy * w}" y1="${y0 - 14}" x2="${x0 + iHoy * w}" y2="${yb + 28}" class="stroke-primary-600 dark:stroke-primary-300" stroke-dasharray="3 4"/><text x="${x0 + iHoy * w - 6}" y="${y0 - 3}" text-anchor="end" font-size="11" class="${T_MUTED}">Pasado</text><text x="${x0 + iHoy * w + 6}" y="${y0 - 3}" font-size="11" class="${T_MUTED}">Previsión</text>`);
+  S.push(`<line x1="${x0}" y1="${yb}" x2="${x1}" y2="${yb}" class="${GRID}"/><text x="${x0 - 6}" y="${yb + 4}" text-anchor="end" font-size="11" class="${T_MUTED}">0</text><text x="${x0 - 6}" y="${y0 + 4}" text-anchor="end" font-size="11" class="${T_MUTED}">${cmax}</text>`);
+  const pe = barras.flatMap((b, i) => (b.esp === null ? [] : [{ x: x0 + (i + 0.5) * w, y: YE(b.esp) }]));
+  if (pe.length) {
+    S.push(`<polyline points="${pe.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ")}" fill="none" stroke="#5f8db3" stroke-width="2" stroke-dasharray="6 3"/>${pe.map((p) => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3" fill="#5f8db3"/>`).join("")}`);
+    S.push(`<text x="${x1 + 6}" y="${yb + 4}" font-size="11" class="${T_MUTED}">0</text><text x="${x1 + 6}" y="${y0 + 4}" font-size="11" class="${T_MUTED}">${emax}</text>`);
+  }
+  const aria = `Nevada diaria en cm a ${num(nv.altitud)} m: ${barras.filter((b) => b.pasado).length} días pasados y ${dias.length} previstos, con el espesor de nieve estimado`;
+  const stat = (t: string, v: string) => `<div class="rounded-xl border border-primary-200 dark:border-primary-700 p-3"><div class="text-xs ${MUTED}">${t}</div><div class="mt-1 text-lg font-semibold ${STRONG}">${v}</div></div>`;
+  const chip = (c: string, t: string, borde = "") => `<span class="inline-flex items-center gap-1.5"><i class="inline-block h-2.5 w-3.5 rounded-sm" style="background:${c};${borde}"></i>${t}</span>`;
+  const p1 = textoPeriodo(d, k, dias.slice(0, 3).flatMap((x) => x.idx).filter((i) => i >= i0), hoy);
+  const p2 = textoPeriodo(d, k, dias.slice(3).flatMap((x) => x.idx), hoy);
+
+  return `<div class="grid gap-2.5 [grid-template-columns:repeat(auto-fit,minmax(190px,1fr))]">
+    ${stat(`Espesor de nieve a ${num(nv.altitud)} m`, esp === null ? "–" : `${num(esp)} cm`)}
+    ${stat("Nieve en las últimas 24 / 48 / 72 h", `${cm(ant(1))} / ${cm(ant(2))} / ${cm(ant(3))} cm`)}
+    ${stat("Nieve próximas 24 / 48 / 72 h", `${cm(prox(1))} / ${cm(prox(2))} / ${cm(prox(3))} cm`)}
+    ${stat("Próxima nevada", esc(proxima))}
+    ${stat("Última nevada", esc(ultima))}
+  </div>
+  <div class="mt-5 overflow-x-auto"><svg viewBox="0 0 1100 232" class="block w-full min-w-[820px]" role="img" aria-label="${esc(aria)}">${S.join("")}</svg></div>
+  <div class="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-xs ${MUTED}">${chip("#cfd8df", "Nevada reciente (cm por día)", "border:1px solid #7d8c97")}${chip("#bcd9f7", "Nevada prevista (cm por día)", "border:1px solid #2f6fe4")}${chip("#5f8db3", "Espesor de nieve estimado (eje derecho, cm)")}</div>
+  ${p1 || p2 ? `<div class="mt-5 space-y-2 text-sm ${STRONG}"><h3 class="font-semibold">Resumen automático</h3>${p1 ? `<p><b>Próximos 3 días.</b> ${esc(p1)}</p>` : ""}${p2 ? `<p><b>Días 4 a ${dias.length}.</b> ${esc(p2)}</p>` : ""}</div>` : ""}
+  <p class="mt-4 text-xs ${MUTED}">Las nevadas y el espesor de nieve proceden de modelos meteorológicos, no de mediciones en el terreno: pueden diferir mucho de las condiciones reales, sobre todo por el viento y la orientación. El resumen es automático y no es un parte oficial.</p>`;
 }
 
 /* ---------- Aludes ---------- */
@@ -261,11 +394,18 @@ const chipPeligro = (n: number, nombre: string): string => {
 
 function rosa(sel: string[]): string {
   if (!sel.length) return "";
-  const cx = 32, cy = 32, r = 26;
-  const pt = (a: number) => `${(cx + r * Math.sin((a * Math.PI) / 180)).toFixed(1)},${(cy - r * Math.cos((a * Math.PI) / 180)).toFixed(1)}`;
-  const sect = SECTORES.map((s, i) =>
-    `<path d="M${cx},${cy} L${pt(i * 45 - 22.5)} A${r},${r} 0 0 1 ${pt(i * 45 + 22.5)} Z" class="${sel.includes(s) ? "fill-primary-900 dark:fill-primary-50" : "fill-transparent"} stroke-primary-600 dark:stroke-primary-300" stroke-width="1"/>`).join("");
-  return `<svg width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="Orientaciones afectadas: ${esc(sel.join(", "))}">${sect}<text x="32" y="7" text-anchor="middle" font-size="8" class="${T_MUTED}">N</text></svg>`;
+  const cx = 50, cy = 50, R = 40, r0 = 15;
+  const p = (rad: number, a: number) => `${(cx + rad * Math.sin((a * Math.PI) / 180)).toFixed(2)} ${(cy - rad * Math.cos((a * Math.PI) / 180)).toFixed(2)}`;
+  const sect = SECTORES.map((s, i) => {
+    const a1 = i * 45 - 22.5 + 1.5, a2 = i * 45 + 22.5 - 1.5, on = sel.includes(s);
+    const d = `M${p(r0, a1)} L${p(R, a1)} A${R} ${R} 0 0 1 ${p(R, a2)} L${p(r0, a2)} A${r0} ${r0} 0 0 0 ${p(r0, a1)} Z`;
+    return `<path d="${d}" ${on ? 'fill="#f97316" stroke="#c2410c" stroke-width="1"' : 'class="fill-primary-100 dark:fill-primary-800 stroke-primary-200 dark:stroke-primary-700" stroke-width="1"'}/>`;
+  }).join("");
+  const lbl = ([["N", 0], ["E", 90], ["S", 180], ["O", 270]] as [string, number][]).map(([l, a]) => {
+    const [x, y] = p(47, a).split(" ");
+    return `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-size="8" font-weight="700" class="fill-primary-700 dark:fill-primary-200">${l}</text>`;
+  }).join("");
+  return `<svg class="shrink-0" width="96" height="96" viewBox="-6 -6 112 112" role="img" aria-label="Orientaciones afectadas: ${esc(sel.join(", "))}">${sect}<circle cx="50" cy="50" r="${r0 - 3}" class="fill-primary-50 dark:fill-primary-900 stroke-primary-200 dark:stroke-primary-700" stroke-width="1"/>${lbl}</svg>`;
 }
 
 function boletin(b: BoletinAludes): string {
@@ -283,7 +423,7 @@ function boletin(b: BoletinAludes): string {
   }).join("");
   const regiones = b.regiones.map((r) => esc(r.nombre || r.id)).filter(Boolean).join(", ");
   return `<article class="space-y-4">
-    ${regiones ? `<h3 class="text-base font-semibold ${STRONG}">${regiones}</h3>` : ""}
+    ${regiones ? `<h3 class="rounded-lg border-l-4 border-orange-500 bg-primary-100 dark:bg-primary-800 px-3 py-2 text-lg font-extrabold tracking-tight ${STRONG}">${regiones}</h3>` : ""}
     <p class="text-xs ${MUTED}">Publicado: ${fmtFecha(b.publicado)}. Válido: ${fmtFecha(b.validoDesde)} a ${fmtFecha(b.validoHasta)}.</p>
     ${peligros ? `<div><h4 class="mb-2 text-sm font-semibold ${STRONG}">Peligro de aludes</h4><ul class="space-y-2">${peligros}</ul></div>` : ""}
     ${problemas ? `<div><h4 class="mb-2 text-sm font-semibold ${STRONG}">Problemas de aludes</h4><ul class="grid gap-2 sm:grid-cols-2">${problemas}</ul></div>` : ""}

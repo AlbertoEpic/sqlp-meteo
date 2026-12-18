@@ -3,14 +3,14 @@
  * carga de datos desde el Worker y pintado con src/lib/render.ts.
  */
 import type { AludesZona, PuntoDetalle } from "../../worker/types";
-import { aludes as pintarAludes, esc, meteograma, resumen, tabla } from "../lib/render";
+import { aludes as pintarAludes, esc, meteograma, resumen, seccionNieve, tabla } from "../lib/render";
 
 /** Vacío = mismo origen (producción). En local, define PUBLIC_METEO_API=https://meteo.soloquedalopeor.com en .env */
 const API = (import.meta.env.PUBLIC_METEO_API as string | undefined) ?? "";
 const HORAS_ANTIGUO = 12;
 
 interface ZonaInfo {
-  zona: string; nombre: string; altaMontana: boolean;
+  id: string; nombre: string; altaMontana: boolean; atribucion: string;
   puntos: { id: string; nombre: string }[];
 }
 
@@ -59,13 +59,13 @@ function cargarDetalle(zona: string, punto: string): Promise<PuntoDetalle> {
 
 async function pintar(altPedida?: number) {
   const mi = ++turno;
-  const zona = zonas.find((z) => z.zona === selZona.value);
+  const zona = zonas.find((z) => z.id === selZona.value);
   if (!zona || !selPunto.value) return;
   estado("Cargando previsión…");
   try {
     const [d, az] = await Promise.all([
-      cargarDetalle(zona.zona, selPunto.value),
-      zona.altaMontana ? get<AludesZona>(`/api/meteo/aludes?zona=${encodeURIComponent(zona.zona)}`).catch(() => null) : Promise.resolve(null),
+      cargarDetalle(zona.id, selPunto.value),
+      zona.altaMontana ? get<AludesZona>(`/api/meteo/aludes?zona=${encodeURIComponent(zona.id)}`).catch(() => null) : Promise.resolve(null),
     ]);
     if (mi !== turno) return;
     const alts = d.niveles.map((n) => n.altitud);
@@ -75,12 +75,13 @@ async function pintar(altPedida?: number) {
 
     el("titulo-punto").textContent = `${d.nombre}, ${zona.nombre}`;
     el("slot-resumen").innerHTML = resumen(d, k);
+    el("slot-nieve").innerHTML = seccionNieve(d, k);
     el("slot-meteograma").innerHTML = meteograma(d, k);
     el("slot-tabla").innerHTML = tabla(d, k);
     el("slot-aludes").innerHTML = zona.altaMontana ? pintarAludes(az) : "";
 
     const horas = (Date.now() - Date.parse(d.actualizado)) / 3_600_000;
-    el("pie").textContent = `Previsión: modelos meteorológicos nacionales a través de Open-Meteo.com (CC BY 4.0). Actualizado: ${new Intl.DateTimeFormat("es-ES", { dateStyle: "medium", timeStyle: "short", timeZone: "Europe/Madrid" }).format(new Date(d.actualizado))}.`;
+    el("pie").textContent = `${zona.atribucion} Actualizado: ${new Intl.DateTimeFormat("es-ES", { dateStyle: "medium", timeStyle: "short", timeZone: "Europe/Madrid" }).format(new Date(d.actualizado))}.`;
     estado(horas > HORAS_ANTIGUO ? `Los datos son de hace ${Math.round(horas)} h y pueden no estar al día.` : "");
     url();
   } catch {
@@ -89,8 +90,8 @@ async function pintar(altPedida?: number) {
 }
 
 function elegirZona(id: string, punto?: string) {
-  const z = zonas.find((x) => x.zona === id) ?? zonas[0];
-  selZona.innerHTML = opciones(zonas.map((x) => ({ v: x.zona, t: x.nombre })), z.zona);
+  const z = zonas.find((x) => x.id === id) ?? zonas[0];
+  selZona.innerHTML = opciones(zonas.map((x) => ({ v: x.id, t: x.nombre })), z.id);
   const pid = z.puntos.some((p) => p.id === punto) ? (punto as string) : z.puntos[0]?.id ?? "";
   selPunto.innerHTML = opciones(z.puntos.map((p) => ({ v: p.id, t: p.nombre })), pid);
 }

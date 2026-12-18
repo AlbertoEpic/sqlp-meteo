@@ -6,7 +6,7 @@ import type { AludesZona, PuntoDetalle, ZonaLigera } from "./types";
 export interface Env {
   METEO: KVNamespace;
   ALLOWED_ORIGINS: string;
-  /** "true" para publicar el boletín de aludes. Déjalo en "false" hasta tener autorización (ver guía). */
+  /** "true" para publicar el boletín de aludes (autorización del Centro de Aludes obtenida; citar siempre la fuente). */
   ALUDES_ENABLED?: string;
   ALUDES_XML_URL?: string;
   REFRESH_TOKEN?: string;
@@ -23,6 +23,11 @@ async function refrescarAludes(env: Env, z: ZonaConfig): Promise<AludesZona | nu
   if (!z.aludes) return null;
   const habilitado = env.ALUDES_ENABLED === "true";
   if (!habilitado) return sinDatosAludes(false);
+  // Seguridad: sin regiones configuradas no se publica nada, para no mostrar por error el boletín de otra zona.
+  if (!z.aludes.regionIds.length) {
+    console.warn(`[${z.id}] aludes.regionIds vacío: no se publica boletín hasta indicar las regiones del Pirineo oscense`);
+    return sinDatosAludes(true);
+  }
   const prev = await env.METEO.get<AludesZona>(kAludes(z.id), "json");
   try {
     const nuevo = await cargarAludes(env.ALUDES_XML_URL ?? ALUDES_XML_POR_DEFECTO, z.aludes.regionIds);
@@ -93,8 +98,8 @@ export default {
     switch (url.pathname) {
       case "/api/meteo/zonas":
         return json(
-          ZONAS.map((z) => ({ zona: z.id, nombre: z.nombre, altaMontana: z.altaMontana, puntos: z.puntos.map((p) => ({ id: p.id, nombre: p.nombre })) })),
-          200, { ...c, "cache-control": "public, max-age=3600" },
+          ZONAS.map((z) => ({ id: z.id, nombre: z.nombre, altaMontana: z.altaMontana, atribucion: ATRIBUCION, puntos: z.puntos.map((p) => ({ id: p.id, nombre: p.nombre })) })),
+          200, { ...c, "cache-control": "public, max-age=60" },
         );
       case "/api/meteo": { // ligera: resumen por punto + estado de aludes (la usa la isla)
         if (!cfg) return json({ error: "zona desconocida" }, 404, c);

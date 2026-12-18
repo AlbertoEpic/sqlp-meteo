@@ -37,6 +37,11 @@ export interface NivelAltitud {
   lluvia: number[]; // mm de lluvia (precip − equivalente en agua de la nieve)
   viento: { vel: (number | null)[]; dir: (number | null)[]; racha: (number | null)[] }; // km/h, grados de procedencia
   cielo: number[]; // código WMO más severo del intervalo
+  sensacion: (number | null)[]; // sensación térmica, °C
+  humedad: (number | null)[]; // humedad relativa, %
+  espesor: (number | null)[]; // espesor de nieve estimado por el modelo, cm (NO es una medición)
+  /** Últimos días (hasta 7) en intervalos de 3 h, anteriores al intervalo actual. Incluye lo ya transcurrido de hoy. */
+  pasado: { horas: string[]; nieve: number[]; espesor: (number | null)[] };
 }
 
 export interface PuntoDetalle {
@@ -52,6 +57,7 @@ export interface PuntoDetalle {
   isocero: (number | null)[]; // m
   nubes: { baja: (number | null)[]; media: (number | null)[]; alta: (number | null)[] }; // %
   niveles: NivelAltitud[]; // de mayor a menor altitud
+  sol: { fecha: string; sale: string; pone: string }[]; // "HH:MM" hora local
   dias: DiaResumen[];
 }
 

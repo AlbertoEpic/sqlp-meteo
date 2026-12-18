@@ -23,8 +23,8 @@ export interface ZonaConfig {
   altaMontana: boolean;
   puntos: PuntoConfig[];
   /**
-   * Boletín del Centro de Aludes de Aragón. `regionIds`: prefijos de región a
-   * incluir (vacío = todas las del archivo). Rellenar al ver el XML real.
+   * Boletín del Centro de Aludes de Aragón. `regionIds`: prefijos de las regiones a incluir.
+   * OBLIGATORIO rellenarlo al ver el XML real: vacío = no se publica ningún boletín (medida de seguridad).
    */
   aludes?: { regionIds: string[] };
 }
@@ -46,7 +46,7 @@ export const ZONAS: ZonaConfig[] = [
       { id: "burgui", nombre: "Burgui", lat: 42.822, lon: -0.741, altitudBase: 870, altitudRef: 1500, altitudes: ALTITUDES },
       { id: "camp", nombre: "Camp", lat: 42.743, lon: 0.251, altitudBase: 1570, altitudRef: 1500, altitudes: ALTITUDES },
       { id: "fanlo", nombre: "Fanlo", lat: 42.464, lon: -0.194, altitudBase: 915, altitudRef: 1500, altitudes: ALTITUDES },
-      { id: "gistaín", nombre: "Gistaín", lat: 42.690, lon: -0.389, altitudBase: 1150, altitudRef: 1500, altitudes: ALTITUDES },
+      { id: "gistain", nombre: "Gistaín", lat: 42.690, lon: -0.389, altitudBase: 1150, altitudRef: 1500, altitudes: ALTITUDES },
       { id: "panticosa", nombre: "Panticosa", lat: 42.717, lon: -0.277, altitudBase: 1180, altitudRef: 1500, altitudes: ALTITUDES },
       { id: "plan", nombre: "Pla", lat: 42.439, lon: 0.270, altitudBase: 1495, altitudRef: 1500, altitudes: ALTITUDES },
       { id: "puertolas", nombre: "Puértolas", lat: 42.342, lon: 0.138, altitudBase: 850, altitudRef: 1500, altitudes: ALTITUDES },
@@ -59,10 +59,10 @@ export const ZONAS: ZonaConfig[] = [
       { id: "valcarlos", nombre: "Valcarlos", lat: 42.950, lon: -1.283, altitudBase: 760, altitudRef: 1500, altitudes: ALTITUDES },
       { id: "yebra", nombre: "Yébra de Basa", lat: 42.717, lon: -0.541, altitudBase: 905, altitudRef: 1500, altitudes: ALTITUDES },
     ],
-    aludes: { regionIds: [] },
+    aludes: { regionIds: ["ES-AR"] },
   },
 ];
 
-/** XML más reciente según la página Open Data del Centro de Aludes. VERIFICAR con curl (ver memoria). */
-export const ALUDES_XML_POR_DEFECTO = "https://static-aludes.aragon.es/bulletins/latest/ES-CT-L_es.xml";
+/** Boletín más reciente (CAAML v6 en JSON) del Centro de Aludes; región ES-AR. Verificado con la app oficial de boletines. */
+export const ALUDES_XML_POR_DEFECTO = "https://static-aludes.aragon.es/bulletins/latest/ES-AR_es_CAAMLv6.json";
 export const ALUDES_HOME = "https://aludes.aragon.es/";

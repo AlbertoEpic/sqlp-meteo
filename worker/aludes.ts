@@ -205,10 +205,74 @@ export function reevaluar(z: AludesZona, ahora = new Date()): AludesZona {
   return { ...z, estado: "finalizada", obsoleto: false };
 }
 
-export function parsearCaaml(xml: string, regionIds: string[] = [], ahora = new Date()): AludesZona {
-  const doc = parser.parse(xml) as Record<string, unknown>;
-  const formato = "ObsCollection" in doc ? "caaml-v5" : "bulletins" in doc ? "caaml-v6" : "desconocido";
-  let boletines = findAll(doc, /^bulletin$/i).filter(isObj).map(parseBoletin);
+/* ---------- CAAML v6 en JSON (formato real que publica Aragón) ---------- */
+
+const str = (v: unknown): string => (typeof v === "string" ? v.replace(/<br\s*\/?>/gi, "\n").trim() : typeof v === "number" ? String(v) : "");
+const rec = (v: unknown): Record<string, unknown> => (isObj(v) ? v : {});
+
+function altitudJson(e: unknown): RangoAltitud {
+  const o = rec(e), r: RangoAltitud = {};
+  const lo = limite(str(o.lowerBound)), up = limite(str(o.upperBound));
+  if (lo !== null) r.min = lo;
+  if (up !== null) r.max = up;
+  return r;
+}
+const periodoJson = (v: unknown): Periodo => {
+  const t = clave(str(v));
+  return t === "earlier" ? "manana" : t === "later" ? "tarde" : "dia";
+};
+function seccionJson(v: unknown): TextoSeccion | undefined {
+  const o = rec(Array.isArray(v) ? v[0] : v);
+  const resumen = str(o.highlights), detalle = str(o.comment);
+  return resumen || detalle ? { ...(resumen && { resumen }), ...(detalle && { detalle }) } : undefined;
+}
+
+function parseBoletinJson(b: Record<string, unknown>): BoletinAludes {
+  const vt = rec(b.validTime);
+  const tendencia = rec(Array.isArray(b.tendency) ? b.tendency[0] : b.tendency);
+  const textosB: Partial<Record<Seccion, TextoSeccion>> = {};
+  for (const [sec, v] of [["actividad", b.avalancheActivity], ["manto", b.snowpackStructure], ["tiempo", b.weatherForecast], ["consejos", b.travelAdvisory], ["tendencia", b.tendency]] as const) {
+    const t = seccionJson(v);
+    if (t) textosB[sec] = t;
+  }
+  return {
+    id: str(b.bulletinID),
+    regiones: (Array.isArray(b.regions) ? b.regions : []).map((r) => ({ id: str(rec(r).regionID), nombre: str(rec(r).name) || str(rec(r).regionID) })),
+    publicado: str(b.publicationTime) || null,
+    validoDesde: str(vt.startTime) || null,
+    validoHasta: str(vt.endTime) || null,
+    peligro: (Array.isArray(b.dangerRatings) ? b.dangerRatings : []).flatMap((d) => {
+      const nv = nivel(str(rec(d).mainValue));
+      return nv === null ? [] : [{ nivel: nv, nombre: NIVELES[nv], altitud: altitudJson(rec(d).elevation), periodo: periodoJson(rec(d).validTimePeriod) }];
+    }),
+    problemas: (Array.isArray(b.avalancheProblems) ? b.avalancheProblems : []).map((p) => {
+      const o = rec(p), tipo = clave(str(o.problemType));
+      const asp = (Array.isArray(o.aspects) ? o.aspects : []).map((a) => str(a).toUpperCase());
+      return {
+        tipo, nombre: PROBLEMAS[tipo] ?? (tipo.replace(/_/g, " ") || "Problema"),
+        altitud: altitudJson(o.elevation), orientaciones: [...new Set(asp)].map((x) => ASPECTOS[x] ?? x),
+        periodo: periodoJson(o.validTimePeriod),
+        frecuencia: str(o.frequency) || null, tamano: str(o.avalancheSize) || null,
+        estabilidad: str(o.snowpackStability) || null, comentario: str(o.comment) || null,
+      };
+    }),
+    textos: textosB,
+    tendencia: TENDENCIA[clave(str(tendencia.tendencyType))] ?? null,
+  };
+}
+
+export function parsearCaaml(contenido: string, regionIds: string[] = [], ahora = new Date()): AludesZona {
+  let formato: AludesZona["formato"];
+  let boletines: BoletinAludes[];
+  if (contenido.trimStart().startsWith("{")) {
+    const doc = JSON.parse(contenido) as { bulletins?: unknown };
+    formato = Array.isArray(doc.bulletins) ? "caaml-v6" : "desconocido";
+    boletines = (Array.isArray(doc.bulletins) ? doc.bulletins : []).filter(isObj).map(parseBoletinJson);
+  } else {
+    const doc = parser.parse(contenido) as Record<string, unknown>;
+    formato = "ObsCollection" in doc ? "caaml-v5" : "bulletins" in doc ? "caaml-v6" : "desconocido";
+    boletines = findAll(doc, /^bulletin$/i).filter(isObj).map(parseBoletin);
+  }
   if (regionIds.length) boletines = boletines.filter((b) => b.regiones.some((r) => regionIds.some((id) => r.id.startsWith(id))));
 
   const fechas = (k: "publicado" | "validoDesde" | "validoHasta") => boletines.map((b) => b[k]).filter((x): x is string => !!x && Number.isFinite(ms(x)));
@@ -225,7 +289,7 @@ export function parsearCaaml(xml: string, regionIds: string[] = [], ahora = new 
 }
 
 export async function cargarAludes(url: string, regionIds: string[]): Promise<AludesZona> {
-  const r = await fetch(url, { headers: { accept: "application/xml,text/xml" } });
+  const r = await fetch(url, { headers: { accept: "application/json,application/xml,text/xml" } });
   if (!r.ok) throw new Error(`Aludes Aragón: HTTP ${r.status}`);
   return parsearCaaml(await r.text(), regionIds);
 }
