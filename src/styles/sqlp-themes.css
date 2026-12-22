@@ -1,0 +1,408 @@
+/* Paletas de src/themes/index.ts del proyecto SQLP. */
+:root[data-sqlp-theme="minimal"] {
+  --color-primary-50: 250 250 250;
+  --color-primary-100: 245 245 245;
+  --color-primary-200: 229 229 229;
+  --color-primary-300: 212 212 212;
+  --color-primary-400: 163 163 163;
+  --color-primary-500: 115 115 115;
+  --color-primary-600: 82 82 82;
+  --color-primary-700: 64 64 64;
+  --color-primary-800: 38 38 38;
+  --color-primary-900: 33 33 33;
+  --color-primary-950: 26 26 26;
+  --color-highlight-50: 240 247 249;
+  --color-highlight-100: 225 239 243;
+  --color-highlight-200: 195 223 231;
+  --color-highlight-300: 165 207 219;
+  --color-highlight-400: 135 191 207;
+  --color-highlight-500: 112 135 148;
+  --color-highlight-600: 90 109 119;
+  --color-highlight-700: 67 83 90;
+  --color-highlight-800: 45 56 60;
+  --color-highlight-900: 22 29 31;
+}
+
+:root[data-sqlp-theme="oxygen"] {
+  --color-primary-50: 248 250 252;
+  --color-primary-100: 241 245 249;
+  --color-primary-200: 226 232 240;
+  --color-primary-300: 203 213 225;
+  --color-primary-400: 148 163 184;
+  --color-primary-500: 100 116 139;
+  --color-primary-600: 71 85 105;
+  --color-primary-700: 51 65 85;
+  --color-primary-800: 30 41 59;
+  --color-primary-900: 15 23 42;
+  --color-primary-950: 2 6 23;
+  --color-highlight-50: 240 249 255;
+  --color-highlight-100: 224 242 254;
+  --color-highlight-200: 186 230 253;
+  --color-highlight-300: 125 211 252;
+  --color-highlight-400: 56 189 248;
+  --color-highlight-500: 14 165 233;
+  --color-highlight-600: 2 132 199;
+  --color-highlight-700: 3 105 161;
+  --color-highlight-800: 7 89 133;
+  --color-highlight-900: 12 74 110;
+}
+
+:root[data-sqlp-theme="atom"] {
+  --color-primary-50: 250 250 250;
+  --color-primary-100: 234 234 235;
+  --color-primary-200: 219 219 220;
+  --color-primary-300: 216 216 217;
+  --color-primary-400: 142 142 144;
+  --color-primary-500: 113 113 122;
+  --color-primary-600: 82 82 91;
+  --color-primary-700: 63 63 70;
+  --color-primary-800: 40 44 52;
+  --color-primary-900: 33 37 44;
+  --color-primary-950: 24 26 31;
+  --color-highlight-50: 230 243 255;
+  --color-highlight-100: 204 231 255;
+  --color-highlight-200: 153 207 255;
+  --color-highlight-300: 102 183 255;
+  --color-highlight-400: 87 138 242;
+  --color-highlight-500: 61 116 226;
+  --color-highlight-600: 26 146 255;
+  --color-highlight-700: 3 105 161;
+  --color-highlight-800: 7 89 133;
+  --color-highlight-900: 12 74 110;
+}
+
+:root[data-sqlp-theme="ayu"] {
+  --color-primary-50: 254 254 254;
+  --color-primary-100: 252 252 252;
+  --color-primary-200: 248 248 248;
+  --color-primary-300: 240 240 240;
+  --color-primary-400: 213 213 213;
+  --color-primary-500: 168 168 168;
+  --color-primary-600: 122 122 122;
+  --color-primary-700: 84 84 84;
+  --color-primary-800: 47 47 47;
+  --color-primary-900: 31 31 31;
+  --color-primary-950: 15 20 25;
+  --color-highlight-50: 255 244 230;
+  --color-highlight-100: 255 232 204;
+  --color-highlight-200: 255 209 153;
+  --color-highlight-300: 255 186 102;
+  --color-highlight-400: 255 153 51;
+  --color-highlight-500: 230 145 61;
+  --color-highlight-600: 204 122 46;
+  --color-highlight-700: 179 102 36;
+  --color-highlight-800: 153 82 26;
+  --color-highlight-900: 128 64 16;
+}
+
+:root[data-sqlp-theme="catppuccin"] {
+  --color-primary-50: 250 244 237;
+  --color-primary-100: 242 233 225;
+  --color-primary-200: 233 216 208;
+  --color-primary-300: 221 190 169;
+  --color-primary-400: 166 169 184;
+  --color-primary-500: 127 132 156;
+  --color-primary-600: 108 112 134;
+  --color-primary-700: 88 91 112;
+  --color-primary-800: 49 50 68;
+  --color-primary-900: 30 30 46;
+  --color-primary-950: 24 24 37;
+  --color-highlight-50: 252 240 238;
+  --color-highlight-100: 247 221 216;
+  --color-highlight-200: 239 187 177;
+  --color-highlight-300: 231 153 138;
+  --color-highlight-400: 223 119 99;
+  --color-highlight-500: 220 182 175;
+  --color-highlight-600: 196 154 143;
+  --color-highlight-700: 173 126 111;
+  --color-highlight-800: 149 98 79;
+  --color-highlight-900: 125 70 47;
+}
+
+:root[data-sqlp-theme="dracula"] {
+  --color-primary-50: 255 255 255;
+  --color-primary-100: 250 248 255;
+  --color-primary-200: 226 232 240;
+  --color-primary-300: 203 213 225;
+  --color-primary-400: 148 163 184;
+  --color-primary-500: 98 114 164;
+  --color-primary-600: 68 71 90;
+  --color-primary-700: 61 64 80;
+  --color-primary-800: 40 42 55;
+  --color-primary-900: 33 34 44;
+  --color-primary-950: 25 26 33;
+  --color-highlight-50: 245 243 255;
+  --color-highlight-100: 237 233 254;
+  --color-highlight-200: 221 214 254;
+  --color-highlight-300: 196 181 253;
+  --color-highlight-400: 167 139 250;
+  --color-highlight-500: 139 92 246;
+  --color-highlight-600: 164 116 230;
+  --color-highlight-700: 139 92 246;
+  --color-highlight-800: 124 58 237;
+  --color-highlight-900: 109 40 217;
+}
+
+:root[data-sqlp-theme="charcoal"] {
+  --color-primary-50: 255 255 255;
+  --color-primary-100: 255 255 255;
+  --color-primary-200: 248 248 248;
+  --color-primary-300: 224 224 224;
+  --color-primary-400: 192 192 192;
+  --color-primary-500: 128 128 128;
+  --color-primary-600: 96 96 96;
+  --color-primary-700: 64 64 64;
+  --color-primary-800: 32 32 32;
+  --color-primary-900: 0 0 0;
+  --color-primary-950: 0 0 0;
+  --color-highlight-50: 255 255 255;
+  --color-highlight-100: 240 240 240;
+  --color-highlight-200: 224 224 224;
+  --color-highlight-300: 208 208 208;
+  --color-highlight-400: 192 192 192;
+  --color-highlight-500: 128 128 128;
+  --color-highlight-600: 96 96 96;
+  --color-highlight-700: 64 64 64;
+  --color-highlight-800: 32 32 32;
+  --color-highlight-900: 0 0 0;
+}
+
+:root[data-sqlp-theme="everforest"] {
+  --color-primary-50: 253 246 227;
+  --color-primary-100: 244 244 241;
+  --color-primary-200: 239 235 212;
+  --color-primary-300: 230 226 204;
+  --color-primary-400: 211 198 170;
+  --color-primary-500: 168 153 132;
+  --color-primary-600: 133 146 137;
+  --color-primary-700: 122 132 120;
+  --color-primary-800: 79 91 88;
+  --color-primary-900: 52 63 68;
+  --color-primary-950: 45 53 59;
+  --color-highlight-50: 240 249 240;
+  --color-highlight-100: 220 242 220;
+  --color-highlight-200: 184 230 184;
+  --color-highlight-300: 157 217 189;
+  --color-highlight-400: 131 192 146;
+  --color-highlight-500: 167 192 128;
+  --color-highlight-600: 135 169 135;
+  --color-highlight-700: 109 146 109;
+  --color-highlight-800: 90 122 90;
+  --color-highlight-900: 74 102 53;
+}
+
+:root[data-sqlp-theme="flexoki"] {
+  --color-primary-50: 255 252 240;
+  --color-primary-100: 242 240 229;
+  --color-primary-200: 230 228 217;
+  --color-primary-300: 218 216 206;
+  --color-primary-400: 206 205 195;
+  --color-primary-500: 183 181 172;
+  --color-primary-600: 156 154 145;
+  --color-primary-700: 135 134 129;
+  --color-primary-800: 87 86 83;
+  --color-primary-900: 28 27 26;
+  --color-primary-950: 16 15 15;
+  --color-highlight-50: 230 247 246;
+  --color-highlight-100: 204 238 236;
+  --color-highlight-200: 153 221 217;
+  --color-highlight-300: 102 204 198;
+  --color-highlight-400: 77 189 181;
+  --color-highlight-500: 49 144 137;
+  --color-highlight-600: 40 122 116;
+  --color-highlight-700: 31 101 95;
+  --color-highlight-800: 22 80 74;
+  --color-highlight-900: 13 59 53;
+}
+
+:root[data-sqlp-theme="gruvbox"] {
+  --color-primary-50: 251 241 199;
+  --color-primary-100: 242 229 188;
+  --color-primary-200: 235 219 178;
+  --color-primary-300: 213 196 161;
+  --color-primary-400: 189 174 147;
+  --color-primary-500: 168 153 132;
+  --color-primary-600: 146 131 116;
+  --color-primary-700: 124 111 100;
+  --color-primary-800: 80 73 69;
+  --color-primary-900: 60 56 54;
+  --color-primary-950: 29 32 33;
+  --color-highlight-50: 254 242 230;
+  --color-highlight-100: 253 226 204;
+  --color-highlight-200: 251 197 153;
+  --color-highlight-300: 249 168 102;
+  --color-highlight-400: 247 139 51;
+  --color-highlight-500: 215 153 33;
+  --color-highlight-600: 184 130 28;
+  --color-highlight-700: 153 107 23;
+  --color-highlight-800: 122 84 18;
+  --color-highlight-900: 91 61 13;
+}
+
+:root[data-sqlp-theme="macos"] {
+  --color-primary-50: 255 255 255;
+  --color-primary-100: 249 249 249;
+  --color-primary-200: 240 240 240;
+  --color-primary-300: 224 224 224;
+  --color-primary-400: 192 192 192;
+  --color-primary-500: 160 160 160;
+  --color-primary-600: 128 128 128;
+  --color-primary-700: 96 96 96;
+  --color-primary-800: 64 64 64;
+  --color-primary-900: 30 30 30;
+  --color-primary-950: 20 20 20;
+  --color-highlight-50: 230 243 255;
+  --color-highlight-100: 204 231 255;
+  --color-highlight-200: 153 207 255;
+  --color-highlight-300: 102 183 255;
+  --color-highlight-400: 51 159 255;
+  --color-highlight-500: 0 122 255;
+  --color-highlight-600: 0 86 204;
+  --color-highlight-700: 0 66 153;
+  --color-highlight-800: 0 46 102;
+  --color-highlight-900: 0 26 51;
+}
+
+:root[data-sqlp-theme="nord"] {
+  --color-primary-50: 236 239 244;
+  --color-primary-100: 229 233 240;
+  --color-primary-200: 216 222 233;
+  --color-primary-300: 197 208 225;
+  --color-primary-400: 163 181 204;
+  --color-primary-500: 129 161 193;
+  --color-primary-600: 102 139 179;
+  --color-primary-700: 94 129 172;
+  --color-primary-800: 67 76 94;
+  --color-primary-900: 59 66 82;
+  --color-primary-950: 46 52 64;
+  --color-highlight-50: 232 244 248;
+  --color-highlight-100: 209 233 242;
+  --color-highlight-200: 163 211 229;
+  --color-highlight-300: 117 189 216;
+  --color-highlight-400: 94 148 184;
+  --color-highlight-500: 94 129 172;
+  --color-highlight-600: 76 114 156;
+  --color-highlight-700: 58 95 125;
+  --color-highlight-800: 46 76 99;
+  --color-highlight-900: 35 58 74;
+}
+
+:root[data-sqlp-theme="rose-pine"] {
+  --color-primary-50: 250 244 237;
+  --color-primary-100: 242 233 225;
+  --color-primary-200: 233 216 208;
+  --color-primary-300: 221 190 169;
+  --color-primary-400: 197 165 144;
+  --color-primary-500: 144 140 170;
+  --color-primary-600: 110 106 134;
+  --color-primary-700: 86 82 110;
+  --color-primary-800: 64 61 82;
+  --color-primary-900: 38 35 58;
+  --color-primary-950: 25 23 36;
+  --color-highlight-50: 253 242 244;
+  --color-highlight-100: 251 229 234;
+  --color-highlight-200: 247 203 212;
+  --color-highlight-300: 243 177 191;
+  --color-highlight-400: 239 151 169;
+  --color-highlight-500: 235 111 146;
+  --color-highlight-600: 214 85 119;
+  --color-highlight-700: 193 59 92;
+  --color-highlight-800: 171 33 66;
+  --color-highlight-900: 150 7 39;
+}
+
+:root[data-sqlp-theme="sky"] {
+  --color-primary-50: 247 246 244;
+  --color-primary-100: 237 237 236;
+  --color-primary-200: 232 231 228;
+  --color-primary-300: 219 219 218;
+  --color-primary-400: 170 169 165;
+  --color-primary-500: 114 112 108;
+  --color-primary-600: 88 93 95;
+  --color-primary-700: 75 80 83;
+  --color-primary-800: 55 60 63;
+  --color-primary-900: 47 52 55;
+  --color-primary-950: 35 39 41;
+  --color-highlight-50: 230 244 248;
+  --color-highlight-100: 204 233 242;
+  --color-highlight-200: 153 211 229;
+  --color-highlight-300: 102 189 216;
+  --color-highlight-400: 70 170 208;
+  --color-highlight-500: 46 170 220;
+  --color-highlight-600: 37 146 196;
+  --color-highlight-700: 28 121 172;
+  --color-highlight-800: 19 97 148;
+  --color-highlight-900: 10 72 124;
+}
+
+:root[data-sqlp-theme="solarized"] {
+  --color-primary-50: 253 246 227;
+  --color-primary-100: 238 232 213;
+  --color-primary-200: 228 220 193;
+  --color-primary-300: 214 206 170;
+  --color-primary-400: 184 168 130;
+  --color-primary-500: 147 161 161;
+  --color-primary-600: 131 148 150;
+  --color-primary-700: 101 123 131;
+  --color-primary-800: 88 110 117;
+  --color-primary-900: 7 54 66;
+  --color-primary-950: 0 43 54;
+  --color-highlight-50: 230 243 255;
+  --color-highlight-100: 204 231 255;
+  --color-highlight-200: 153 207 255;
+  --color-highlight-300: 102 183 255;
+  --color-highlight-400: 51 159 255;
+  --color-highlight-500: 38 139 210;
+  --color-highlight-600: 30 111 168;
+  --color-highlight-700: 22 83 126;
+  --color-highlight-800: 14 55 84;
+  --color-highlight-900: 6 27 42;
+}
+
+:root[data-sqlp-theme="things"] {
+  --color-primary-50: 255 255 255;
+  --color-primary-100: 245 246 248;
+  --color-primary-200: 238 240 244;
+  --color-primary-300: 216 218 221;
+  --color-primary-400: 193 195 198;
+  --color-primary-500: 169 171 176;
+  --color-primary-600: 125 127 132;
+  --color-primary-700: 108 110 112;
+  --color-primary-800: 69 70 74;
+  --color-primary-900: 36 38 42;
+  --color-primary-950: 23 25 28;
+  --color-highlight-50: 230 243 255;
+  --color-highlight-100: 204 231 255;
+  --color-highlight-200: 153 207 255;
+  --color-highlight-300: 102 183 255;
+  --color-highlight-400: 77 149 247;
+  --color-highlight-500: 27 97 194;
+  --color-highlight-600: 28 136 221;
+  --color-highlight-700: 30 64 175;
+  --color-highlight-800: 30 58 138;
+  --color-highlight-900: 23 37 84;
+}
+
+:root[data-sqlp-theme="obsidian"] {
+  --color-primary-50: 245 245 245;
+  --color-primary-100: 229 229 229;
+  --color-primary-200: 212 212 212;
+  --color-primary-300: 163 163 163;
+  --color-primary-400: 115 115 115;
+  --color-primary-500: 82 82 82;
+  --color-primary-600: 64 64 64;
+  --color-primary-700: 38 38 38;
+  --color-primary-800: 30 30 30;
+  --color-primary-900: 23 23 23;
+  --color-primary-950: 10 10 10;
+  --color-highlight-50: 243 240 255;
+  --color-highlight-100: 233 226 255;
+  --color-highlight-200: 214 199 255;
+  --color-highlight-300: 187 163 255;
+  --color-highlight-400: 156 117 255;
+  --color-highlight-500: 130 87 231;
+  --color-highlight-600: 114 71 204;
+  --color-highlight-700: 98 56 176;
+  --color-highlight-800: 82 41 148;
+  --color-highlight-900: 68 31 120;
+}

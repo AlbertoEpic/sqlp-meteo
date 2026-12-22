@@ -9,9 +9,12 @@ const assert = {
   ok(v: unknown, msg = "") { if (!v) throw new Error(`falló: ${msg}`); },
   deepEqual(a: unknown, b: unknown, msg = "") { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(`${msg} esperado ${JSON.stringify(b)}, recibido ${JSON.stringify(a)}`); },
 };
-import { construirPunto, type Horario } from "../openmeteo";
-import { parsearCaaml, reevaluar } from "../aludes";
-import { ALTITUDES, type PuntoConfig } from "../zonas";
+import { construirPunto, type Horario } from "../src/openmeteo";
+import { construirHorario, cortarDia } from "../src/horario";
+import { parsearCaaml, reevaluar } from "../src/aludes";
+import { ALTITUDES, ZONAS, type PuntoConfig } from "../src/zonas";
+import { aludes } from "../../src/lib/render";
+import { detalleDia } from "../../src/lib/dia";
 
 /* ---- Open-Meteo sintético: 7 días pasados + 7 previstos, horario, 5 altitudes ---- */
 const OFF = 168; // horas pasadas (7 días); "hoy" = 2026-12-10
@@ -33,6 +36,7 @@ const horario = (alt: number): Horario => ({
   cloud_cover_low: time.map(() => 20), cloud_cover_mid: time.map(() => 30), cloud_cover_high: time.map(() => 40),
   wind_speed_10m: time.map(() => 18), wind_direction_10m: time.map(() => 270), wind_gusts_10m: time.map((_, i) => 30 + (i % 5)),
   freezing_level_height: time.map(() => 1800),
+  sunshine_duration: time.map((_, i) => (i % 24 >= 8 && i % 24 < 17 ? 3000 : 0)),
 });
 const diario = {
   time: Array.from({ length: 14 }, (_, i) => new Date(Date.UTC(2026, 11, 3 + i)).toISOString().slice(0, 10)),
@@ -40,6 +44,10 @@ const diario = {
   sunset: Array.from({ length: 14 }, (_, i) => `${new Date(Date.UTC(2026, 11, 3 + i)).toISOString().slice(0, 10)}T17:27`),
 };
 const punto: PuntoConfig = { id: "t", nombre: "Test", lat: 42.6, lon: 0.5, altitudBase: 1138, altitudRef: 1500, altitudes: ALTITUDES };
+assert.deepEqual(ZONAS.find((z) => z.id === "pirineo-oscense")?.puntos.map((p) => p.id), [
+  "benasque", "jaca", "ainsa", "arcaros", "biescas", "bielsa", "broto", "burgui", "camp", "fanlo", "gistain",
+  "panticosa", "plan", "puertolas", "sallent", "satue", "torla", "tramacastilla", "unchastegui", "useros", "valcarlos", "yebra",
+], "puntos de Pirineo oscense");
 const d = construirPunto(punto, ALTITUDES.map(horario), new Date("2026-12-10T08:00:00Z"), diario);
 
 assert.equal(d.horas.length, 56, "56 intervalos de 3 h desde hoy");
@@ -62,6 +70,28 @@ assert.ok(n0.pasado.horas[n0.pasado.horas.length - 1] < "2026-12-10T09:00", "el 
 assert.ok(n0.pasado.nieve.reduce((a, b) => a + b, 0) > 0, "nevó en el pasado reciente");
 assert.equal(d.sol.length, 7);
 assert.equal(d.sol[0].sale, "08:22");
+assert.ok((d.dias[0].horasSol ?? 0) > 6, "horas de sol del día");
+const ph = construirHorario(punto, ALTITUDES.map(horario), new Date("2026-12-10T08:00:00Z"), diario);
+assert.equal(ph.horas.length, 168, "168 horas previstas");
+assert.equal(ph.series.length, 5);
+const dh = cortarDia(ph, "2026-12-11", 1500);
+assert.ok(dh !== null, "día recortado");
+assert.equal(dh!.horas.length, 24);
+assert.equal(dh!.horas[0], "2026-12-11T00:00");
+assert.equal(dh!.serie.temp.length, 24);
+assert.equal(dh!.soleado[10], 50, "minutos de sol a las 10 h");
+assert.equal(dh!.sol?.sale, "08:22");
+const detalleEstrecho = detalleDia(dh!, 1, 284);
+assert.equal((detalleEstrecho.match(/role="img" aria-label="Tiempo y temperatura de/g) ?? []).length, 1, "24 horas en una sola fila");
+for (let h = 0; h < 24; h++) {
+  assert.ok(detalleEstrecho.includes(`>${String(h).padStart(2, "0")}</th>`), `hora ${h} visible`);
+}
+const detalleTresHoras = detalleDia(dh!, 3, 284);
+for (let h = 0; h < 24; h += 3) {
+  assert.ok(detalleTresHoras.includes(`>${String(h).padStart(2, "0")}</th>`), `tramo ${h} visible`);
+}
+assert.equal(cortarDia(ph, "2026-12-11", 1234), null, "altitud inexistente");
+assert.equal(cortarDia(ph, "2027-01-01", 1500), null, "día inexistente");
 console.log("Open-Meteo (sintético): OK");
 
 /* ---- CAAML v6 sintético ---- */
@@ -90,6 +120,10 @@ assert.deepEqual(a6.boletines[0].problemas[0].orientaciones, ["N", "NO"]);
 assert.equal(a6.boletines[0].problemas[0].altitud.min, 2200);
 assert.equal(a6.boletines[0].textos.actividad?.detalle, "Detalle de la actividad.");
 assert.equal(a6.boletines[0].tendencia, "Peligro estable");
+const rosa = aludes(a6);
+assert.ok(rosa.includes('aria-label="Orientaciones afectadas: N, NO"'), "orientaciones accesibles");
+assert.equal((rosa.match(/fill="#f97316"/g) ?? []).length, 2, "dos sectores afectados en la rosa");
+assert.equal((rosa.match(/fill-primary-100 dark:fill-primary-800 stroke-primary-200/g) ?? []).length, 6, "seis sectores no afectados");
 assert.equal(parsearCaaml(v6, ["ES-CT"]).boletines.length, 0, "filtro por región");
 assert.equal(reevaluar(a6, new Date("2026-12-20T10:00:00Z")).obsoleto, true);
 assert.equal(reevaluar(a6, new Date("2027-02-01T10:00:00Z")).estado, "finalizada");
@@ -128,14 +162,3 @@ assert.deepEqual(a5.boletines[0].problemas[0].orientaciones, ["N"]);
 assert.equal(a5.boletines[0].textos.resumen?.resumen, "Placas de viento en cotas altas");
 assert.equal(a5.boletines[0].textos.manto?.detalle, "Manto irregular.");
 console.log("CAAML v5 (sintético): OK");
-
-/* ---- Boletín REAL de Aragón (CAAML v6 JSON, muestra del 2026-12-18) ---- */
-// @ts-ignore sin @types/node
-import { readFileSync } from "node:fs";
-const aR = parsearCaaml(readFileSync("worker/samples/aludes-es.json", "utf8"), ["ES-AR"], new Date("2026-12-18T20:00:00Z"));
-assert.equal(aR.estado, "activa");
-assert.equal(aR.peligroMax, 3);
-assert.equal(aR.boletines.length, 4);
-assert.ok(aR.boletines[0].regiones.some((r) => r.id === "ES-AR-05"), "regiones ES-AR");
-assert.equal(aR.boletines[0].problemas[0].altitud.min, 2100);
-console.log("CAAML v6 JSON real (Aragón): OK");

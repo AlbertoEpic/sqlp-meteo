@@ -3,7 +3,11 @@
  * Layout mínimo del proyecto meteo. Sustituye el CSS global y el modo oscuro por los de SQLP
  * (copia tailwind.config, postcss.config y el CSS de variables) para que ambas webs casen.
  */
+import "@fontsource/faculty-glyphic/400.css";
 import "../styles/global.css";
+import "../styles/sqlp-themes.css";
+import CommandPalette from "../components/CommandPalette.astro";
+import { pages } from "../lib/navigation";
 interface Props { title: string; description?: string }
 const { title, description = "Previsión meteorológica y boletín de aludes para actividades de montaña." } = Astro.props;
 ---
@@ -21,16 +25,67 @@ const { title, description = "Previsión meteorológica y boletín de aludes par
         try { t = localStorage.getItem("theme"); } catch (e) {}
         var oscuro = t ? t === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
         document.documentElement.classList.toggle("dark", oscuro);
+        var preferencia = null;
+        try { preferencia = localStorage.getItem("themePreference"); } catch (e) {}
+        document.documentElement.dataset.sqlpTheme = preferencia && preferencia.indexOf("specific:") === 0
+          ? preferencia.slice(9) : "oxygen";
       })();
     </script>
   </head>
   <body class="min-h-screen bg-primary-50 text-primary-900 dark:bg-primary-900 dark:text-primary-50 antialiased">
-    <header class="border-b border-primary-200 dark:border-primary-700">
-      <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
-        <a href="https://www.soloquedalopeor.com" class="text-sm font-semibold hover:underline">Solo que da lo peor</a>
-        <span class="text-sm text-primary-600 dark:text-primary-300">Meteo de montaña</span>
+    <header class="sqlp-header">
+      <div class="sqlp-header__inner">
+        <a href="https://www.soloquedalopeor.com" class="sqlp-header__brand" aria-label="Solo que da lo peor - Inicio">
+          <img src="/logo-SQLP-METEO.png" alt="SQLP Meteo" />
+        </a>
+
+        <nav class="sqlp-nav" aria-label="Navegación principal">
+          {pages.map(page => <a href={page.href} class={page.href === "/" ? "sqlp-nav__active" : undefined} aria-current={page.href === "/" ? "page" : undefined}>{page.title}</a>)}
+        </nav>
+
+        <div class="sqlp-header__actions">
+          <button id="theme-toggle" class="sqlp-icon-button" type="button" aria-label="Cambiar tema">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <g class="sqlp-theme-sun"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"></path></g>
+              <path class="sqlp-theme-moon" d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"></path>
+            </svg>
+          </button>
+          <button id="command-palette-trigger" class="sqlp-palette-trigger" type="button" aria-label="Abrir paleta de comandos" aria-haspopup="dialog">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a3 3 0 1 0-3-3v14a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3V5a3 3 0 1 0-3 3Z"></path></svg>
+            <kbd>K</kbd>
+          </button>
+          <button id="menu-toggle" class="sqlp-icon-button sqlp-menu-toggle" type="button" aria-label="Abrir navegación" aria-expanded="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 7h16M4 12h16M4 17h16"></path>
+            </svg>
+          </button>
+        </div>
       </div>
     </header>
     <slot />
+    <CommandPalette />
+    <script is:inline>
+      (function () {
+        var themeButton = document.getElementById("theme-toggle");
+        var menuButton = document.getElementById("menu-toggle");
+        var nav = document.querySelector(".sqlp-nav");
+
+        if (themeButton) {
+          themeButton.addEventListener("click", function () {
+            var isDark = document.documentElement.classList.toggle("dark");
+            try { localStorage.setItem("theme", isDark ? "dark" : "light"); } catch (e) {}
+            window.dispatchEvent(new CustomEvent("themechange", { detail: { theme: isDark ? "dark" : "light" } }));
+          });
+        }
+
+        if (menuButton && nav) {
+          menuButton.addEventListener("click", function () {
+            var open = nav.classList.toggle("sqlp-nav--open");
+            menuButton.setAttribute("aria-expanded", open ? "true" : "false");
+            menuButton.setAttribute("aria-label", open ? "Cerrar navegación" : "Abrir navegación");
+          });
+        }
+      })();
+    </script>
   </body>
 </html>

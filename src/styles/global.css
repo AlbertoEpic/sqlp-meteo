@@ -1,4 +1,408 @@
-/* Sustituye este archivo por el CSS global de SQLP (variables de color y tipografía). */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+:root {
+  --sqlp-header-height: 72px;
+  --color-primary-50: 250 250 250;
+  --color-primary-100: 245 245 245;
+  --color-primary-200: 226 232 240;
+  --color-primary-300: 203 213 225;
+  --color-primary-400: 148 163 184;
+  --color-primary-500: 100 116 139;
+  --color-primary-600: 71 85 105;
+  --color-primary-700: 51 65 85;
+  --color-primary-800: 30 41 59;
+  --color-primary-900: 15 23 42;
+  --color-primary-950: 2 6 23;
+  --color-highlight-50: 239 246 255;
+  --color-highlight-100: 219 234 254;
+  --color-highlight-200: 191 219 254;
+  --color-highlight-300: 147 197 253;
+  --color-highlight-400: 96 165 250;
+  --color-highlight-500: 59 130 246;
+  --color-highlight-600: 37 99 235;
+  --color-highlight-700: 29 78 216;
+  --color-highlight-800: 30 64 175;
+  --color-highlight-900: 30 58 138;
+  --color-highlight-950: 23 37 84;
+}
+
+html {
+  font-family: "Faculty Glyphic", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.sqlp-header {
+  position: relative;
+  z-index: 50;
+  height: var(--sqlp-header-height);
+  border-bottom: 1px solid rgb(var(--color-primary-200));
+  background: rgb(255 255 255 / 96%);
+  backdrop-filter: blur(12px);
+}
+
+.dark .sqlp-header {
+  border-bottom-color: rgb(var(--color-primary-700));
+  background: rgb(var(--color-primary-900) / 96%);
+}
+
+.sqlp-header__inner {
+  width: min(1180px, calc(100% - 32px));
+  height: 100%;
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+
+.sqlp-header__brand {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  height: 58px;
+}
+
+.sqlp-header__brand img {
+  display: block;
+  width: auto;
+  height: 58px;
+  object-fit: contain;
+}
+
+.sqlp-nav {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(14px, 2.2vw, 28px);
+}
+
+.sqlp-nav a {
+  color: rgb(var(--color-highlight-500));
+  font-size: 14px;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 160ms ease;
+}
+
+.sqlp-nav a:hover,
+.sqlp-nav a.sqlp-nav__active {
+  color: rgb(var(--color-highlight-700));
+}
+
+.dark .sqlp-nav a {
+  color: rgb(var(--color-primary-200));
+}
+
+.dark .sqlp-nav a:hover,
+.dark .sqlp-nav a.sqlp-nav__active {
+  color: rgb(var(--color-highlight-400));
+}
+
+.sqlp-header__actions {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-left: auto;
+}
+
+.sqlp-icon-button {
+  width: 40px;
+  height: 40px;
+  display: inline-grid;
+  place-items: center;
+  border: 0;
+  border-radius: 8px;
+  color: rgb(var(--color-primary-500));
+  background: transparent;
+  cursor: pointer;
+  transition: background-color 200ms, color 200ms;
+}
+
+.sqlp-icon-button:hover {
+  background: rgb(var(--color-primary-50));
+}
+
+.dark .sqlp-icon-button {
+  color: rgb(var(--color-primary-400));
+}
+
+.dark .sqlp-icon-button:hover {
+  background: rgb(var(--color-primary-800));
+}
+
+.sqlp-icon-button svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sqlp-theme-moon,
+.dark .sqlp-theme-sun {
+  display: none;
+}
+
+.dark .sqlp-theme-moon {
+  display: block;
+}
+
+.sqlp-palette-trigger {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  color: rgb(var(--color-primary-500));
+  background: rgb(var(--color-primary-50));
+  transition: background-color 200ms;
+}
+
+.sqlp-palette-trigger:hover {
+  background: rgb(var(--color-primary-100));
+}
+
+.dark .sqlp-palette-trigger {
+  color: rgb(var(--color-primary-400));
+  background: rgb(var(--color-primary-800));
+}
+
+.dark .sqlp-palette-trigger:hover {
+  background: rgb(var(--color-primary-700));
+}
+
+.sqlp-palette-trigger svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+
+.sqlp-palette-trigger kbd {
+  color: rgb(var(--color-primary-600));
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.dark .sqlp-palette-trigger kbd {
+  color: rgb(var(--color-primary-300));
+}
+
+.command-palette {
+  width: min(42rem, calc(100% - 2rem));
+  max-height: calc(100% - 2rem);
+  margin: 2rem auto auto;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid rgb(var(--color-primary-200));
+  border-radius: 12px;
+  color: rgb(var(--color-primary-900));
+  background: white;
+  box-shadow: 0 25px 50px -12px rgb(0 0 0 / 25%);
+}
+
+.command-palette::backdrop {
+  background: rgb(0 0 0 / 50%);
+  backdrop-filter: blur(4px);
+}
+
+.command-palette [hidden] {
+  display: none;
+}
+
+.command-palette [data-sqlp-theme][aria-pressed="true"] {
+  color: rgb(var(--color-highlight-600));
+  font-weight: 600;
+}
+
+.dark .command-palette {
+  color: rgb(var(--color-primary-50));
+  border-color: rgb(var(--color-primary-700));
+  background: rgb(var(--color-primary-900));
+}
+
+.command-palette__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px;
+  border-bottom: 1px solid rgb(var(--color-primary-200));
+}
+
+.command-palette__header h2 {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.command-palette__header button {
+  padding: 0 4px;
+  color: rgb(var(--color-primary-500));
+  font-size: 24px;
+  line-height: 1;
+}
+
+.command-palette__search {
+  padding: 16px;
+}
+
+.command-palette__search input {
+  width: 100%;
+  padding: 12px 16px;
+  border: 1px solid rgb(var(--color-primary-200));
+  border-radius: 8px;
+  color: inherit;
+  background: rgb(var(--color-primary-50));
+}
+
+.command-palette__search input:focus {
+  outline: 2px solid rgb(var(--color-highlight-500));
+  outline-offset: 1px;
+}
+
+.command-palette__results {
+  max-height: min(24rem, calc(100vh - 15rem));
+  overflow-y: auto;
+}
+
+.command-palette__results section {
+  padding: 8px;
+}
+
+.command-palette__results section + section {
+  border-top: 1px solid rgb(var(--color-primary-200));
+}
+
+.command-palette__results h3 {
+  padding: 8px 12px;
+  color: rgb(var(--color-primary-500));
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
+
+.command-palette__results a,
+.command-palette__results button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 8px 12px;
+  border-radius: 8px;
+  text-align: left;
+}
+
+.command-palette__results a:hover,
+.command-palette__results button:hover,
+.command-palette__results a:focus-visible,
+.command-palette__results button:focus-visible {
+  background: rgb(var(--color-primary-50));
+}
+
+.command-palette__results p {
+  padding: 16px;
+  color: rgb(var(--color-primary-600));
+  text-align: center;
+}
+
+.command-palette__footer {
+  padding: 12px;
+  border-top: 1px solid rgb(var(--color-primary-200));
+  color: rgb(var(--color-primary-500));
+  background: rgb(var(--color-primary-50));
+  font-size: 12px;
+}
+
+.dark .command-palette__header,
+.dark .command-palette__footer,
+.dark .command-palette__results section + section {
+  border-color: rgb(var(--color-primary-700));
+}
+
+.dark .command-palette__search input,
+.dark .command-palette__footer,
+.dark .command-palette__results a:hover,
+.dark .command-palette__results button:hover,
+.dark .command-palette__results a:focus-visible,
+.dark .command-palette__results button:focus-visible {
+  background: rgb(var(--color-primary-800));
+}
+
+.dark .command-palette__search input {
+  border-color: rgb(var(--color-primary-600));
+}
+
+.dark .command-palette__results p {
+  color: rgb(var(--color-primary-300));
+}
+
+.sqlp-menu-toggle {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .sqlp-header__inner {
+    width: calc(100% - 24px);
+  }
+
+  .sqlp-nav {
+    gap: 14px;
+  }
+
+  .sqlp-nav a {
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 900px) {
+  :root {
+    --sqlp-header-height: 64px;
+  }
+
+  .sqlp-header__brand,
+  .sqlp-header__brand img {
+    height: 52px;
+  }
+
+  .sqlp-menu-toggle {
+    display: inline-grid;
+  }
+
+  .sqlp-header__actions {
+    gap: 4px;
+  }
+
+  .sqlp-nav {
+    display: none;
+    position: absolute;
+    top: var(--sqlp-header-height);
+    left: 0;
+    right: 0;
+    padding: 14px 24px 18px;
+    border-bottom: 1px solid rgb(var(--color-primary-200));
+    background: rgb(255 255 255 / 98%);
+    box-shadow: 0 12px 24px rgb(15 23 42 / 10%);
+  }
+
+  .dark .sqlp-nav {
+    border-bottom-color: rgb(var(--color-primary-700));
+    background: rgb(var(--color-primary-900) / 98%);
+  }
+
+  .sqlp-nav.sqlp-nav--open {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  .sqlp-nav a {
+    font-size: 15px;
+  }
+}

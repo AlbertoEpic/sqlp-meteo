@@ -1,0 +1,3 @@
+Iconos del tiempo: Meteocons de Bas Milius (https://meteocons.com), licencia MIT (ver LICENSE-Meteocons.txt, que debe conservarse).
+Estilos incluidos: fill, flat, line y monochrome. El estilo en uso se cambia en src/lib/iconos.ts (ESTILO_ICONOS).
+Para añadir más iconos: npm pack @meteocons/svg-static y copia los que necesites a estas carpetas.

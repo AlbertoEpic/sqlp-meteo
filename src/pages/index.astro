@@ -22,10 +22,19 @@ const tarjeta = "rounded-2xl border border-primary-200 dark:border-primary-700 b
 
     <div id="estado" class="hidden" role="status" aria-live="polite"></div>
 
-    <section class={tarjeta}>
-      <h2 class="text-lg font-semibold">Próximos 7 días</h2>
-      <p class="mb-4 text-sm text-primary-600 dark:text-primary-300">Resumen diario a la altitud elegida.</p>
-      <div id="slot-resumen"></div>
+    <section class={tarjeta} aria-labelledby="t-dias">
+      <h2 id="t-dias" class="sr-only">Elegir día</h2>
+      <div id="slot-dias"></div>
+    </section>
+    <section class={tarjeta} aria-labelledby="t-dia">
+      <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <h2 id="t-dia" class="text-lg font-semibold">Detalle del día</h2>
+        <div role="group" aria-label="Intervalo de tiempo" class="inline-flex overflow-hidden rounded-lg border border-primary-200 dark:border-primary-700">
+          <button type="button" id="paso-3" aria-pressed="false">3 h</button>
+          <button type="button" id="paso-1" aria-pressed="true">1 h</button>
+        </div>
+      </div>
+      <div id="slot-dia"></div>
     </section>
     <section class={tarjeta}>
       <h2 class="text-lg font-semibold">Nieve</h2>

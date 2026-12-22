@@ -1,9 +1,10 @@
 /**
- * Lógica de la página: selectores sincronizados con la URL (?zona=&punto=&alt=),
- * carga de datos desde el Worker y pintado con src/lib/render.ts.
+ * Lógica de la página: selectores sincronizados con la URL (?zona=&punto=&alt=&dia=&paso=),
+ * carga de datos desde el Worker y pintado con src/lib/*.ts.
  */
-import type { AludesZona, PuntoDetalle } from "../../worker/types";
-import { aludes as pintarAludes, esc, meteograma, resumen, seccionNieve, tabla } from "../lib/render";
+import type { AludesZona, DiaHorario, PuntoDetalle } from "../../worker/src/types";
+import { aludes as pintarAludes, esc, meteograma, seccionNieve, tabla } from "../lib/render";
+import { detalleDia, tiraDias } from "../lib/dia";
 
 /** Vacío = mismo origen (producción). En local, define PUBLIC_METEO_API=https://meteo.soloquedalopeor.com en .env */
 const API = (import.meta.env.PUBLIC_METEO_API as string | undefined) ?? "";
@@ -15,15 +16,21 @@ interface ZonaInfo {
 }
 
 const el = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
-async function get<T>(ruta: string): Promise<T> {
-  const r = await fetch(API + ruta);
+async function get<T>(ruta: string, opciones?: RequestInit): Promise<T> {
+  const r = await fetch(API + ruta, opciones);
   if (!r.ok) throw new Error(`HTTP ${r.status}`);
   return (await r.json()) as T;
 }
+const hoyMadrid = () => new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Madrid" }).format(new Date());
 
 let zonas: ZonaInfo[] = [];
+let actual: { zona: ZonaInfo; d: PuntoDetalle; k: number } | null = null;
+let ultimoDia: DiaHorario | null = null;
+let diaSel = "";
+let paso: 1 | 3 = window.matchMedia("(min-width: 1024px)").matches ? 1 : 3;
+let turno = 0, turnoDia = 0; // descartan respuestas de peticiones antiguas
 const cachePunto = new Map<string, Promise<PuntoDetalle>>();
-let turno = 0; // descarta respuestas de peticiones antiguas
+const cacheDia = new Map<string, Promise<DiaHorario>>();
 
 const selZona = el<HTMLSelectElement>("sel-zona");
 const selPunto = el<HTMLSelectElement>("sel-punto");
@@ -43,6 +50,8 @@ function url() {
   if (selZona.value) p.set("zona", selZona.value);
   if (selPunto.value) p.set("punto", selPunto.value);
   if (selAlt.value) p.set("alt", selAlt.value);
+  if (diaSel) p.set("dia", diaSel);
+  p.set("paso", String(paso));
   history.replaceState(null, "", `${location.pathname}?${p}`);
 }
 
@@ -56,11 +65,57 @@ function cargarDetalle(zona: string, punto: string): Promise<PuntoDetalle> {
   }
   return p;
 }
+function cargarDia(zona: string, punto: string, fecha: string, alt: number): Promise<DiaHorario> {
+  const k = `${zona}/${punto}/${fecha}/${alt}`;
+  let p = cacheDia.get(k);
+  if (!p) {
+    p = get<DiaHorario>(`/api/meteo/dia?zona=${encodeURIComponent(zona)}&punto=${encodeURIComponent(punto)}&fecha=${fecha}&alt=${alt}`);
+    p.catch(() => cacheDia.delete(k));
+    cacheDia.set(k, p);
+  }
+  return p;
+}
 
-async function pintar(altPedida?: number) {
+function estiloPaso() {
+  for (const p of [1, 3] as const) {
+    const b = el<HTMLButtonElement>(`paso-${p}`);
+    b.setAttribute("aria-pressed", String(p === paso));
+    b.className = `px-3 py-1.5 text-sm font-medium ${p === paso ? "bg-blue-700 text-white dark:bg-blue-300 dark:text-slate-950" : "bg-white text-slate-900 dark:bg-slate-800 dark:text-white"}`;
+  }
+}
+
+function pintarTira() {
+  if (!actual) return;
+  el("slot-dias").innerHTML = tiraDias(actual.d, actual.k, diaSel, hoyMadrid());
+}
+
+function pintarDetalle() {
+  const slot = el("slot-dia");
+  if (ultimoDia && slot.clientWidth) slot.innerHTML = detalleDia(ultimoDia, paso, slot.clientWidth);
+}
+
+async function pintarDia() {
+  if (!actual) return;
+  const mi = ++turnoDia;
+  const { zona, d, k } = actual;
+  ultimoDia = null;
+  el("slot-dia").innerHTML = '<p class="text-sm text-primary-600 dark:text-primary-300">Cargando detalle por horas…</p>';
+  try {
+    const dia = await cargarDia(zona.id, d.id, diaSel, d.niveles[k].altitud);
+    if (mi !== turnoDia) return;
+    ultimoDia = dia;
+    pintarDetalle();
+  } catch {
+    if (mi === turnoDia) el("slot-dia").innerHTML = '<p class="text-sm font-semibold text-primary-900 dark:text-primary-50">No se ha podido cargar el detalle por horas de este día.</p>';
+  }
+}
+
+async function pintar(altPedida?: number, diaPedido?: string) {
   const mi = ++turno;
   const zona = zonas.find((z) => z.id === selZona.value);
   if (!zona || !selPunto.value) return;
+  ++turnoDia;
+  ultimoDia = null;
   estado("Cargando previsión…");
   try {
     const [d, az] = await Promise.all([
@@ -72,9 +127,14 @@ async function pintar(altPedida?: number) {
     const alt = altPedida && alts.includes(altPedida) ? altPedida : alts.includes(Number(selAlt.value)) ? Number(selAlt.value) : d.altitudRef;
     selAlt.innerHTML = opciones(alts.map((a) => ({ v: String(a), t: `${a.toLocaleString("es-ES")} m` })), String(alt));
     const k = Math.max(0, alts.indexOf(alt));
+    actual = { zona, d, k };
+
+    const fechas = [...new Set(d.horas.map((h) => h.slice(0, 10)))];
+    const hoy = hoyMadrid();
+    diaSel = fechas.includes(diaPedido ?? diaSel) ? ((diaPedido ?? diaSel) as string) : fechas.includes(hoy) ? hoy : fechas[0];
 
     el("titulo-punto").textContent = `${d.nombre}, ${zona.nombre}`;
-    el("slot-resumen").innerHTML = resumen(d, k);
+    pintarTira();
     el("slot-nieve").innerHTML = seccionNieve(d, k);
     el("slot-meteograma").innerHTML = meteograma(d, k);
     el("slot-tabla").innerHTML = tabla(d, k);
@@ -84,6 +144,7 @@ async function pintar(altPedida?: number) {
     el("pie").textContent = `${zona.atribucion} Actualizado: ${new Intl.DateTimeFormat("es-ES", { dateStyle: "medium", timeStyle: "short", timeZone: "Europe/Madrid" }).format(new Date(d.actualizado))}.`;
     estado(horas > HORAS_ANTIGUO ? `Los datos son de hace ${Math.round(horas)} h y pueden no estar al día.` : "");
     url();
+    void pintarDia();
   } catch {
     if (mi === turno) estado("No se ha podido cargar la previsión. Inténtalo de nuevo en unos minutos.", true);
   }
@@ -98,18 +159,44 @@ function elegirZona(id: string, punto?: string) {
 
 async function iniciar() {
   try {
-    zonas = await get<ZonaInfo[]>("/api/meteo/zonas");
+    zonas = await get<ZonaInfo[]>("/api/meteo/zonas", { cache: "no-cache" });
     if (!zonas.length) throw new Error("sin zonas");
   } catch {
     estado("No se ha podido cargar la lista de zonas.", true);
     return;
   }
   const q = new URLSearchParams(location.search);
+  if (q.get("paso") === "1" || q.get("paso") === "3") paso = Number(q.get("paso")) as 1 | 3;
+  estiloPaso();
   elegirZona(q.get("zona") ?? "", q.get("punto") ?? undefined);
-  await pintar(Number(q.get("alt")) || undefined);
+  await pintar(Number(q.get("alt")) || undefined, q.get("dia") ?? undefined);
 }
 
 selZona.addEventListener("change", () => { elegirZona(selZona.value); void pintar(); });
 selPunto.addEventListener("change", () => void pintar());
 selAlt.addEventListener("change", () => void pintar(Number(selAlt.value)));
+el("slot-dias").addEventListener("click", (e) => {
+  const b = (e.target as HTMLElement).closest<HTMLButtonElement>("button[data-fecha]");
+  if (!b || !actual || !b.dataset.fecha) return;
+  diaSel = b.dataset.fecha;
+  pintarTira();
+  url();
+  void pintarDia();
+});
+for (const p of [1, 3] as const) {
+  el(`paso-${p}`).addEventListener("click", () => {
+    paso = p;
+    estiloPaso();
+    url();
+    pintarDetalle();
+  });
+}
+let anchoDetalle = 0;
+new ResizeObserver(([entry]) => {
+  const ancho = Math.floor(entry.contentRect.width);
+  if (ancho !== anchoDetalle) {
+    anchoDetalle = ancho;
+    pintarDetalle();
+  }
+}).observe(el("slot-dia"));
 void iniciar();

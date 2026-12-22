@@ -1,5 +1,5 @@
 name = "sqlp-meteo"
-main = "worker/index.ts"
+main = "worker/src/index.ts"
 compatibility_date = "2026-12-01"
 
 # Dominio propio (Cloudflare crea el DNS y el certificado al desplegar).

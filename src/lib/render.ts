@@ -3,24 +3,25 @@
  * Los textos que vienen de la API se escapan siempre con esc().
  * Las clases de Tailwind están escritas completas (no se construyen) para que el escáner las detecte.
  */
-import type { AludesZona, BoletinAludes, Icono, PuntoDetalle, RangoAltitud, Seccion } from "../../worker/types";
-import { cielo, peor } from "../../worker/cielo";
+import type { AludesZona, BoletinAludes, PuntoDetalle, RangoAltitud, Seccion } from "../../worker/src/types";
+import { cielo } from "../../worker/src/cielo";
+import { esDia, iconoCodigo } from "./iconos";
 
 /* ---------- Utilidades ---------- */
 
 const ESC: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
 export const esc = (s: string): string => s.replace(/[&<>"']/g, (c) => ESC[c]);
-const num = (v: number): string => Math.round(v).toLocaleString("es-ES");
+export const num = (v: number): string => Math.round(v).toLocaleString("es-ES");
 const cl = (v: number, a: number, b: number): number => Math.max(a, Math.min(b, v));
 const SEM = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
-const etiqueta = (fecha: string): string => {
+export const etiqueta = (fecha: string): string => {
   const d = new Date(`${fecha}T12:00:00Z`);
   return `${SEM[d.getUTCDay()]} ${d.getUTCDate()}`;
 };
 const hora = (h: string): number => Number(h.slice(11, 13));
 const suma = (a: number[]): number => a.reduce((x, y) => x + y, 0);
 const RUMBOS = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSO", "SO", "OSO", "O", "ONO", "NO", "NNO"];
-const rumbo = (grados: number): string => RUMBOS[Math.round((((grados % 360) + 360) % 360) / 22.5) % 16];
+export const rumbo = (grados: number): string => RUMBOS[Math.round((((grados % 360) + 360) % 360) / 22.5) % 16];
 
 function porDia(d: PuntoDetalle): { fecha: string; idx: number[] }[] {
   const m = new Map<string, number[]>();
@@ -33,21 +34,12 @@ function rellenar(a: (number | null)[]): number[] {
   return a.map((v) => { if (v !== null) ult = v; return ult; });
 }
 
-const CARD = "rounded-2xl border border-primary-200 dark:border-primary-700 bg-white dark:bg-primary-900 p-5 shadow-lg";
-const MUTED = "text-primary-600 dark:text-primary-300";
-const STRONG = "text-primary-900 dark:text-primary-50";
-const LINK = "font-medium text-highlight-600 dark:text-highlight-400 hover:underline";
+export const CARD = "rounded-2xl border border-primary-200 dark:border-primary-700 bg-white dark:bg-primary-900 p-5 shadow-lg";
+export const MUTED = "text-primary-600 dark:text-primary-300";
+export const STRONG = "text-primary-900 dark:text-primary-50";
+export const LINK = "font-medium text-highlight-600 dark:text-highlight-400 hover:underline";
 
-/* ---------- Iconos y colores ---------- */
-
-const ETIQUETA_ICONO: Record<Icono, string> = {
-  sun: "Despejado", partly: "Nubes y claros", cloud: "Nuboso", fog: "Niebla", rain: "Lluvia", snow: "Nieve", storm: "Tormenta",
-};
-
-/** Iconos Meteocons (estilo fill, MIT) servidos desde /iconos. */
-export function icono(k: Icono, s = 28): string {
-  return `<img src="/iconos/${k}.svg" width="${s}" height="${s}" alt="${ETIQUETA_ICONO[k]}" class="inline-block max-w-full h-auto" loading="lazy" decoding="async"/>`;
-}
+/* ---------- Colores ---------- */
 
 const PARADAS: [number, [number, number, number]][] = [
   [-20, [43, 75, 168]], [-10, [92, 143, 224]], [-2, [188, 216, 245]], [0, [238, 243, 247]],
@@ -65,30 +57,8 @@ export function colorTemp(t: number): { bg: string; fg: string } {
   return { bg: `rgb(${c[0]},${c[1]},${c[2]})`, fg: lum < 110 ? "#ffffff" : "#14201c" };
 }
 const fondoViento = (v: number): string => (v <= 15 ? "#eef2ef" : v <= 30 ? "#f8e6b8" : v <= 45 ? "#f2b78a" : "#e58a7a");
-const flecha = (dir: number, s = 12): string =>
+export const flecha = (dir: number, s = 12): string =>
   `<svg width="${s}" height="${s}" viewBox="-6 -6 12 12" aria-hidden="true"><g transform="rotate(${dir + 180})"><path d="M0,-5 L3.5,4 L0,2 L-3.5,4Z" fill="#14201c"/></g></svg>`;
-
-/* ---------- Resumen de 7 días ---------- */
-
-export function resumen(d: PuntoDetalle, k: number): string {
-  const nv = d.niveles[k];
-  const tarjetas = porDia(d).map(({ fecha, idx }) => {
-    const t = idx.map((i) => nv.temp[i]).filter((x): x is number => x !== null);
-    const diurnos = idx.filter((i) => hora(d.horas[i]) >= 6 && hora(d.horas[i]) <= 18);
-    const c = cielo(peor((diurnos.length ? diurnos : idx).map((i) => nv.cielo[i])) ?? 0);
-    const nieve = suma(idx.map((i) => nv.nieve[i])); const mm = suma(idx.map((i) => nv.precip[i]));
-    const fl = idx.map((i) => d.isocero[i]).filter((x): x is number => x !== null);
-    const r50 = (v: number) => num(Math.round(v / 50) * 50);
-    const prec = nieve >= 1 ? `${Math.round(nieve)} cm de nieve` : mm >= 1 ? `${Math.round(mm)} mm de lluvia` : "Sin precipitación";
-    return `<li class="flex flex-col items-center gap-1 rounded-xl border border-primary-200 dark:border-primary-700 p-2 text-center">
-      <span class="text-sm font-bold ${STRONG}">${etiqueta(fecha)}</span><span class="my-1 flex w-full justify-center">${icono(c.icono, 100)}</span>
-      <span class="text-xl ${STRONG}">${t.length ? `<b>${Math.round(Math.max(...t))}°</b> / ${Math.round(Math.min(...t))}°` : "–"}</span>
-      <span class="text-xs ${MUTED}">${prec}</span>
-      ${fl.length ? `<span class="text-xs ${MUTED}">Isocero ${r50(Math.min(...fl))} a ${r50(Math.max(...fl))} m</span>` : ""}
-    </li>`;
-  });
-  return `<div class="overflow-x-auto"><ul class="grid min-w-[760px] grid-flow-col auto-cols-fr gap-2">${tarjetas.join("")}</ul></div>`;
-}
 
 /* ---------- Meteograma ---------- */
 
@@ -187,17 +157,17 @@ export function tabla(d: PuntoDetalle, k: number): string {
   const nv = d.niveles[k];
   const dias = porDia(d);
   const cols = dias.flatMap(({ idx }) => [9, 15, 21].map((h) => idx.find((i) => hora(d.horas[i]) === h) ?? null));
-  const td = (inner: string, estilo = "") => `<td class="h-10 overflow-hidden border-b border-primary-200 dark:border-primary-700 text-center text-xs ${STRONG}"${estilo ? ` style="${estilo}"` : ""}>${inner}</td>`;
-  const th = (txt: string, sub = "") => `<th scope="row" class="sticky left-0 z-10 w-[96px] min-w-[96px] border-b border-primary-200 dark:border-primary-700 bg-white dark:bg-primary-900 px-2 py-1.5 text-left text-xs font-semibold ${STRONG}">${txt}${sub ? `<span class="block text-[11px] font-normal ${MUTED}">${sub}</span>` : ""}</th>`;
+  const td = (inner: string, estilo = "") => `<td class="h-10 w-12 min-w-12 border-b border-primary-200 dark:border-primary-700 text-center text-xs ${STRONG}"${estilo ? ` style="${estilo}"` : ""}>${inner}</td>`;
+  const th = (txt: string, sub = "") => `<th scope="row" class="sticky left-0 z-10 w-[132px] min-w-[132px] border-b border-primary-200 dark:border-primary-700 bg-white dark:bg-primary-900 px-2 py-1.5 text-left text-xs font-semibold ${STRONG}">${txt}${sub ? `<span class="block text-[11px] font-normal ${MUTED}">${sub}</span>` : ""}</th>`;
   const fila = (cab: string, f: (j: number) => string) => `<tr>${cab}${cols.map((j) => (j === null ? td("–") : f(j))).join("")}</tr>`;
   const val = (v: number) => (v >= 0.1 ? v.toFixed(1) : "–");
 
-  const cab1 = `<tr><th rowspan="2" scope="col" class="sticky left-0 z-10 w-[96px] min-w-[96px] bg-white dark:bg-primary-900 px-2 text-left text-xs font-semibold ${STRONG}">Franja</th>` +
+  const cab1 = `<tr><th rowspan="2" scope="col" class="sticky left-0 z-10 w-[132px] min-w-[132px] bg-white dark:bg-primary-900 px-2 text-left text-xs font-semibold ${STRONG}">Franja</th>` +
     dias.map(({ fecha }) => { const s = d.sol?.find((x) => x.fecha === fecha); return `<th colspan="3" scope="colgroup" class="border-l-2 border-white dark:border-primary-900 bg-primary-200 dark:bg-primary-700 py-1.5 text-xs ${STRONG}">${etiqueta(fecha)}${s ? `<span class="block text-[11px] font-normal">Sol ${s.sale} a ${s.pone}</span>` : ""}</th>`; }).join("") + "</tr>";
   const cab2 = "<tr>" + dias.flatMap(() => ["Mañ.", "Tarde", "Noche"].map((s) => `<th scope="col" class="py-1 text-[11px] font-medium ${MUTED}">${s}</th>`)).join("") + "</tr>";
 
   const filas = [
-    fila(th("Cielo"), (j) => { const c = cielo(nv.cielo[j]); return td(`<span class="inline-block" title="${esc(c.descripcion)}">${icono(c.icono, 24)}</span>`); }),
+    fila(th("Cielo"), (j) => { const c = cielo(nv.cielo[j]); const sol = d.sol?.find((x) => x.fecha === d.horas[j].slice(0, 10)); return td(`${iconoCodigo(nv.cielo[j], esDia(d.horas[j], sol), 30)}<div class="text-[10px] leading-tight ${MUTED}">${esc(c.descripcion)}</div>`); }),
     fila(th("Viento", "km/h"), (j) => {
       const v = nv.viento.vel[j], dir = nv.viento.dir[j];
       return v === null ? td("–") : td(`<div class="flex flex-col items-center gap-px text-[11px]">${dir === null ? "" : flecha(dir)}<span>${Math.round(v)}</span>${dir === null ? "" : `<span class="text-[10px]">${rumbo(dir)}</span>`}</div>`, `background:${fondoViento(v)};color:#14201c`);
@@ -216,7 +186,7 @@ export function tabla(d: PuntoDetalle, k: number): string {
     })),
     fila(th("Isocero", "m"), (j) => td(d.isocero[j] === null ? "–" : num(d.isocero[j] as number))),
   ];
-  return `<div class="overflow-x-auto"><table class="w-full min-w-[760px] table-fixed border-collapse"><thead>${cab1}${cab2}</thead><tbody>${filas.join("")}</tbody></table></div>`;
+  return `<div class="overflow-x-auto"><table class="min-w-[1160px] border-collapse"><thead>${cab1}${cab2}</thead><tbody>${filas.join("")}</tbody></table></div>`;
 }
 
 /* ---------- Nieve ---------- */
@@ -334,10 +304,10 @@ export function seccionNieve(d: PuntoDetalle, k: number): string {
   const p1 = textoPeriodo(d, k, dias.slice(0, 3).flatMap((x) => x.idx).filter((i) => i >= i0), hoy);
   const p2 = textoPeriodo(d, k, dias.slice(3).flatMap((x) => x.idx), hoy);
 
-  return `<div class="grid gap-2.5 [grid-template-columns:repeat(auto-fit,minmax(150px,1fr))]">
+  return `<div class="grid gap-2.5 [grid-template-columns:repeat(auto-fit,minmax(190px,1fr))]">
     ${stat(`Espesor de nieve a ${num(nv.altitud)} m`, esp === null ? "–" : `${num(esp)} cm`)}
     ${stat("Nieve en las últimas 24 / 48 / 72 h", `${cm(ant(1))} / ${cm(ant(2))} / ${cm(ant(3))} cm`)}
-    ${stat("Nieve próximas 24 / 48 / 72 h", `${cm(prox(1))} / ${cm(prox(2))} / ${cm(prox(3))} cm`)}
+    ${stat("Nieve en las próximas 24 / 48 / 72 h", `${cm(prox(1))} / ${cm(prox(2))} / ${cm(prox(3))} cm`)}
     ${stat("Próxima nevada", esc(proxima))}
     ${stat("Última nevada", esc(ultima))}
   </div>

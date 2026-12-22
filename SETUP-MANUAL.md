@@ -44,6 +44,8 @@ pnpm dev
 # Construye Astro y arranca el Worker con sus assets en http://localhost:8787/
 ```
 
+La paleta de comandos se abre con Ctrl+K o ⌘+K. La búsqueda de publicaciones necesita el Worker: consulta el índice de SQLP a través de `/api/sqlp/posts`, que no está disponible en `astro preview`.
+
 En otra terminal:
 ```powershell
 curl.exe "http://localhost:8787/api/meteo/zonas"
@@ -54,6 +56,12 @@ La segunda petición devuelve `503` hasta que haya una previsión guardada en KV
 ```powershell
 curl.exe -X POST -H "x-refresh-token: TU_TOKEN" "http://localhost:8787/api/refresh"
 ```
+
+También puedes refrescar los datos locales sin token mientras `pnpm dev` está en marcha:
+```powershell
+curl.exe "http://localhost:8787/__scheduled"
+```
+Es necesario refrescar después de incorporar el detalle horario si KV solo contiene previsiones anteriores. Espera a que termine el refresco y recarga la página.
 
 ## Paso 8: Desplegar Worker
 ```powershell

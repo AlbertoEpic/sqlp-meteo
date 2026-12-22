@@ -1,0 +1,55 @@
+---
+import { pages } from "../lib/navigation";
+const social = [
+  { title: "X", href: "https://x.com/soloquedalopeor" },
+  { title: "Facebook", href: "https://www.facebook.com/AlbertoEpic" },
+  { title: "Instagram", href: "https://www.instagram.com/albertroid/" },
+  { title: "YouTube", href: "https://www.youtube.com/@AlbertoEpic" },
+  { title: "500px", href: "https://500px.com/p/albertolafarga?view=photos" },
+];
+const themes = [
+  "minimal", "oxygen", "atom", "ayu", "catppuccin", "charcoal", "dracula",
+  "everforest", "flexoki", "gruvbox", "macos", "nord", "obsidian",
+  "rose-pine", "sky", "solarized", "things",
+];
+---
+
+<dialog id="command-palette" class="command-palette" aria-labelledby="command-palette-title">
+  <div class="command-palette__header">
+    <h2 id="command-palette-title">Command Palette</h2>
+    <button id="command-palette-close" type="button" aria-label="Cerrar paleta de comandos">×</button>
+  </div>
+  <div class="command-palette__search">
+    <input id="command-palette-input" type="search" placeholder="Buscar publicaciones y páginas" aria-label="Buscar publicaciones y páginas" autocomplete="off" />
+  </div>
+  <div id="command-palette-results" class="command-palette__results">
+    <div id="command-palette-default">
+      <section>
+        <h3>Acciones rápidas</h3>
+        <button type="button" data-palette-theme>☼ <span>Cambiar modo claro/oscuro</span></button>
+        <button type="button" data-palette-choose-theme>◉ <span>Cambiar tema</span></button>
+        <a href="https://www.soloquedalopeor.com/#home-graph-container">⌘ <span>Vista de grafo</span></a>
+      </section>
+      <section>
+        <h3>Páginas</h3>
+        {pages.map(page => <a href={page.href}>▤ <span>{page.title}</span></a>)}
+      </section>
+      <section>
+        <h3>Redes sociales</h3>
+        {social.map(item => <a href={item.href}>↗ <span>{item.title}</span></a>)}
+      </section>
+    </div>
+    <div id="command-palette-search-results" hidden></div>
+    <section id="command-palette-themes" hidden>
+      <button type="button" data-palette-back>← <span>Volver</span></button>
+      <h3>Elegir tema</h3>
+      {themes.map(name => <button type="button" data-sqlp-theme={name}>{name}</button>)}
+    </section>
+    <p id="command-palette-status" role="status" hidden></p>
+  </div>
+  <div class="command-palette__footer">Usa ↑↓ para navegar, ↵ para seleccionar y Esc para cerrar</div>
+</dialog>
+
+<script>
+  import "../scripts/command-palette";
+</script>
