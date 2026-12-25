@@ -8,9 +8,9 @@ routes = [
   { pattern = "meteo.soloquedalopeor.com", custom_domain = true }
 ]
 
-# Refresco cada 3 horas
+# Refresco cada 2 horas (UTC)
 [triggers]
-crons = ["0 */3 * * *"]
+crons = ["0 */2 * * *"]
 
 [[kv_namespaces]]
 binding = "METEO"

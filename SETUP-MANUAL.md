@@ -109,6 +109,6 @@ pnpm build
 - ⏳ Despliegue: `pnpm exec wrangler deploy`
 
 **Después de desplegar:**
-1. Esperar a que el cron refuerce datos (cada 3 h) o forzar con `/api/refresh`
+1. Esperar a que el cron refresque los datos cada 2 horas (UTC) o forzar con `/api/refresh`
 2. Verificar https://meteo.soloquedalopeor.com/
 3. Integrar en SQLP: copiar `weather-island.ts` y `WeatherIsland.astro` según guía
